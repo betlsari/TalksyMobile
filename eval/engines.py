@@ -13,6 +13,7 @@ from pathlib import Path
 from string import Template
 
 from shared import FeedbackEngine, FeedbackRequest
+from shared.validate import SCHEMA_PATH
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = REPO_ROOT / "eval" / "prompts"
@@ -32,6 +33,14 @@ def load_env(path: Path = REPO_ROOT / ".env") -> None:
 def render_prompt(prompt_name: str, request: FeedbackRequest) -> str:
     template = Template((PROMPTS_DIR / f"{prompt_name}.md").read_text(encoding="utf-8"))
     return template.substitute(level=request.level, topic=request.topic, text=request.text)
+
+
+def api_schema() -> dict:
+    """Ortak şemanın API'ye gönderilecek hali: yalnızca belge amaçlı üst alanlar ($schema, $id, title) çıkarılır."""
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for key in ("$schema", "$id", "title"):
+        schema.pop(key, None)
+    return schema
 
 
 def parse_json(raw: str) -> dict:
@@ -71,6 +80,7 @@ class GeminiEngine(FeedbackEngine):
         self._max_retries = max_retries
         self._retry_wait = retry_wait
         self._last_call = 0.0
+        self._schema = api_schema()
         self.name = f"{model} / prompt {prompt}"
 
     def _call(self, contents: str):
@@ -83,7 +93,11 @@ class GeminiEngine(FeedbackEngine):
         return self._client.models.generate_content(
             model=self._model,
             contents=contents,
-            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_json_schema=self._schema,  # model bu formatın dışına çıkamaz
+                temperature=0.2,
+            ),
         )
 
     def _generate(self, request: FeedbackRequest) -> dict:

@@ -12,10 +12,35 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+STOPWORDS = {"a", "an", "the", "i", "you", "he", "she", "it", "we", "they", "is", "am", "are", "to", "of", "in", "on", "at", "and", "my"}
+
+
+def _longest_common_run(a: list[str], b: list[str]) -> list[str]:
+    best: list[str] = []
+    for i in range(len(a)):
+        for j in range(len(b)):
+            k = 0
+            while i + k < len(a) and j + k < len(b) and a[i + k] == b[j + k]:
+                k += 1
+            if k > len(best):
+                best = a[i : i + k]
+    return best
+
+
 def spans_match(a: str, b: str) -> bool:
-    """İki hata parçası aynı yeri mi işaret ediyor? Biri diğerini içeriyorsa evet."""
-    a, b = normalize(a), normalize(b)
-    return bool(a and b) and (a in b or b in a)
+    """İki hata parçası aynı yeri mi işaret ediyor?
+
+    Evet, eğer biri diğerinin içinde kelime kelime geçiyorsa ("the informations" / "informations")
+    ya da en az 2 ardışık ortak kelimeleri varsa ve bunlardan biri "the, is, I" gibi boş bir kelime değilse
+    ("Yesterday I wake up" / "I wake up at eight o'clock").
+    """
+    wa, wb = normalize(a).split(), normalize(b).split()
+    if not wa or not wb:
+        return False
+    run = _longest_common_run(wa, wb)
+    if len(run) == min(len(wa), len(wb)):  # kısa olan, uzun olanın içinde aynen geçiyor
+        return True
+    return len(run) >= 2 and any(w not in STOPWORDS for w in run)
 
 
 @dataclass
