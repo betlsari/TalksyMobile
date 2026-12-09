@@ -1,0 +1,32 @@
+{
+  "errors": [
+    {
+      "original": "Yesterday I go to school",
+      "correction": "Yesterday I went to school",
+      "explanation": "\"Yesterday\" geçmişi anlatır, fiil geçmiş zamanda olmalı (go → went).",
+      "type": "tense"
+    },
+    {
+      "original": "I am agree with my teacher",
+      "correction": "I agree with my teacher",
+      "explanation": "\"Agree\" bir fiildir, önüne \"am\" gelmez.",
+      "type": "subject_verb_agreement"
+    }
+  ],
+  "better_phrases": [
+    {
+      "original": "the lesson was very good",
+      "suggestion": "the lesson was really engaging",
+      "explanation": "\"Very good\" çok genel; \"engaging\" dersin ilgi çekici olduğunu daha doğal anlatır."
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "classmate",
+      "meaning_tr": "sınıf arkadaşı",
+      "example": "I had lunch with my classmates."
+    }
+  ],
+  "score": 6,
+  "study_topics": ["Past simple (geçmiş zaman)", "\"agree\" fiilinin kullanımı"]
+}

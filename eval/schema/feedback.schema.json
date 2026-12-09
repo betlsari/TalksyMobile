@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talksy.app/schema/feedback.v1.json",
+  "title": "Talksy geri bildirim çıktısı (v1)",
+  "description": "Her geri bildirim motorunun (Gemini, Gemma, kendi modelimiz) döndürmesi gereken JSON. Açıklamalar Türkçe, örnekler İngilizce.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["errors", "better_phrases", "vocabulary", "score", "study_topics"],
+  "properties": {
+    "errors": {
+      "description": "Gerçek dilbilgisi / kelime hataları. En fazla 5 tane, uydurma hata yok.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["original", "correction", "explanation", "type"],
+        "properties": {
+          "original": { "type": "string", "minLength": 1, "description": "Öğrencinin söylediği hatalı kısım, metinde geçtiği gibi." },
+          "correction": { "type": "string", "minLength": 1, "description": "Doğru hali (İngilizce)." },
+          "explanation": { "type": "string", "minLength": 1, "description": "Kısa Türkçe açıklama." },
+          "type": {
+            "type": "string",
+            "enum": ["tense", "subject_verb_agreement", "article", "preposition", "word_order", "word_choice", "plural", "other"],
+            "description": "Hata türü; ilerleme ekranındaki 'en sık yapılan hatalar' için kullanılır."
+          }
+        }
+      }
+    },
+    "better_phrases": {
+      "description": "Hatalı olmayan ama daha doğal söylenebilecek ifadeler.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["original", "suggestion", "explanation"],
+        "properties": {
+          "original": { "type": "string", "minLength": 1 },
+          "suggestion": { "type": "string", "minLength": 1 },
+          "explanation": { "type": "string", "minLength": 1, "description": "Türkçe." }
+        }
+      }
+    },
+    "vocabulary": {
+      "description": "Konuya uygun, öğrencinin kullanabileceği daha zengin kelimeler.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "meaning_tr", "example"],
+        "properties": {
+          "word": { "type": "string", "minLength": 1 },
+          "meaning_tr": { "type": "string", "minLength": 1 },
+          "example": { "type": "string", "minLength": 1, "description": "İngilizce örnek cümle." }
+        }
+      }
+    },
+    "score": {
+      "description": "Seviyeye göre genel puan, 1-10.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "study_topics": {
+      "description": "Çalışılması önerilen konular, Türkçe kısa başlıklar.",
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

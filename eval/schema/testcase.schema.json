@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talksy.app/schema/testcase.v1.json",
+  "title": "Talksy test seti örneği (v1)",
+  "description": "eval/testset/*.jsonl dosyalarındaki her satır bu formattadır.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "level", "topic", "text", "expected_errors"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_-]+$", "description": "Benzersiz kısa kimlik, ör. b1-001." },
+    "level": { "type": "string", "enum": ["A2", "B1", "B2", "C1"] },
+    "topic": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1, "description": "Ham konuşma metni; hatalar düzeltilmeden." },
+    "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
+    "expected_errors": {
+      "description": "Modelin bulması gereken gerçek hatalar. Hatasız metinlerde boş liste: model uydurma hata bulmamalı.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["original", "correction", "type"],
+        "properties": {
+          "original": { "type": "string", "minLength": 1 },
+          "correction": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": ["tense", "subject_verb_agreement", "article", "preposition", "word_order", "word_choice", "plural", "other"]
+          }
+        }
+      }
+    },
+    "notes": { "type": "string", "description": "İsteğe bağlı, örneği hazırlayanın notu." }
+  }
+}
