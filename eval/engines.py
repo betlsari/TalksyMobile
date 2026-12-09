@@ -1,0 +1,83 @@
+"""Değerlendirmede kullanılan motorlar. Hepsi shared.FeedbackEngine arayüzüne uyar.
+
+Kendi modelimiz (model/) hazır olduğunda buraya bir satır eklemek yeterli: ENGINES sözlüğüne kaydet.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+from string import Template
+
+from shared import FeedbackEngine, FeedbackRequest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PROMPTS_DIR = REPO_ROOT / "eval" / "prompts"
+
+
+def load_env(path: Path = REPO_ROOT / ".env") -> None:
+    """.env dosyasındaki ANAHTAR=değer satırlarını ortam değişkenlerine yükler."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def render_prompt(prompt_name: str, request: FeedbackRequest) -> str:
+    template = Template((PROMPTS_DIR / f"{prompt_name}.md").read_text(encoding="utf-8"))
+    return template.substitute(level=request.level, topic=request.topic, text=request.text)
+
+
+def parse_json(raw: str) -> dict:
+    """Model cevabındaki JSON'u çıkarır; ```json ... ``` sarmalını da kabul eder."""
+    match = re.search(r"```(?:json)?\s*(.*?)```", raw, re.DOTALL)
+    return json.loads(match.group(1) if match else raw)
+
+
+class GeminiEngine(FeedbackEngine):
+    """Gemini API (varsayılan: Flash-Lite). GEMINI_API_KEY .env içinde olmalı."""
+
+    def __init__(self, model: str = "gemini-2.5-flash-lite", prompt: str = "v1") -> None:
+        from google import genai  # yalnızca bu motor kullanılınca gerekir
+
+        load_env()
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY bulunamadı. .env.example'ı .env olarak kopyalayıp anahtarı yaz.")
+        self._client = genai.Client(api_key=api_key)
+        self._model = model
+        self._prompt = prompt
+        self.name = f"{model} / prompt {prompt}"
+
+    def _generate(self, request: FeedbackRequest) -> dict:
+        from google.genai import types
+
+        response = self._client.models.generate_content(
+            model=self._model,
+            contents=render_prompt(self._prompt, request),
+            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
+        )
+        return parse_json(response.text)
+
+
+class DummyEngine(FeedbackEngine):
+    """API anahtarı olmadan akışı denemek için: hiç hata bulmayan sahte motor."""
+
+    name = "dummy"
+
+    def __init__(self, **_: object) -> None:
+        pass
+
+    def _generate(self, request: FeedbackRequest) -> dict:
+        return {"errors": [], "better_phrases": [], "vocabulary": [], "score": 5, "study_topics": []}
+
+
+ENGINES: dict[str, type[FeedbackEngine]] = {
+    "gemini": GeminiEngine,
+    "dummy": DummyEngine,
+}
