@@ -1,0 +1,14 @@
+.env
+*.key
+__pycache__/
+venv/
+.venv/
+eval/results/raw/
+*.gguf
+*.bin
+*.tflite
+*.task
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
