@@ -26,6 +26,7 @@ class CaseScore:
     missed: list[str] = field(default_factory=list)  # kaçırılan beklenen hatalar
     extra: list[str] = field(default_factory=list)  # beklenmeyen hatalar (olası uydurma)
     not_in_text: list[str] = field(default_factory=list)  # metinde geçmeyen "original" (kesin uydurma)
+    type_mismatch: list[str] = field(default_factory=list)  # bulundu ama türü farklı: "beklenen → modelin verdiği"
     score: int | None = None
 
 
@@ -46,6 +47,8 @@ def score_case(case: dict, feedback: dict) -> CaseScore:
         else:
             used.add(hit)
             result.found.append(f'{exp["original"]} → {model_errors[hit]["correction"]}')
+            if model_errors[hit]["type"] != exp["type"]:
+                result.type_mismatch.append(f'{exp["original"]}: {exp["type"]} → {model_errors[hit]["type"]}')
 
     for i, err in enumerate(model_errors):
         label = f'{err["original"]} → {err["correction"]}'

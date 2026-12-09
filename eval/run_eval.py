@@ -57,6 +57,7 @@ def summarize(engine_name: str, testset: Path, rows: list[dict]) -> str:
     found = sum(len(s.found) for s in scores)
     extra = sum(len(s.extra) for s in scores)
     invented = sum(len(s.not_in_text) for s in scores)
+    mismatched = sum(len(s.type_mismatch) for s in scores)
     clean = [s for s in scores if s.expected == 0]
     false_alarm = sum(1 for s in clean if s.extra or s.not_in_text)
     avg = lambda xs: sum(xs) / len(xs) if xs else 0.0  # noqa: E731
@@ -70,6 +71,7 @@ def summarize(engine_name: str, testset: Path, rows: list[dict]) -> str:
         "| Ölçü | Değer |",
         "|---|---|",
         f"| Bulunan gerçek hata (recall) | {found}/{expected} ({avg([1] * found + [0] * (expected - found)):.0%}) |",
+        f"| Hata türü farklı (bulunanlar içinde) | {mismatched}/{found} |",
         f"| Beklenmeyen hata (olası uydurma) | {extra} |",
         f"| Metinde geçmeyen hata (kesin uydurma) | {invented} |",
         f"| Hatasız metinde hata bulma | {false_alarm}/{len(clean)} |",
@@ -86,7 +88,7 @@ def summarize(engine_name: str, testset: Path, rows: list[dict]) -> str:
             lines += [f'- **Başarısız:** `{r["error"][:300]}`', ""]
             continue
         s = r["score"]
-        for title, key in [("Bulundu", "found"), ("Kaçırıldı", "missed"), ("Beklenmeyen", "extra"), ("Metinde yok", "not_in_text")]:
+        for title, key in [("Bulundu", "found"), ("Kaçırıldı", "missed"), ("Beklenmeyen", "extra"), ("Metinde yok", "not_in_text"), ("Tür farklı", "type_mismatch")]:
             if s[key]:
                 lines.append(f"- {title}: " + "; ".join(f"`{x}`" for x in s[key]))
         lines += [f'- Puan: {s["score"]}', ""]
@@ -97,7 +99,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Talksy geri bildirim değerlendirmesi")
     parser.add_argument("--engine", choices=sorted(ENGINES), default="gemini")
     parser.add_argument("--model", help="Motorun model adı (ör. gemini-3.5-flash-lite, gemini-3.1-flash-lite)")
-    parser.add_argument("--prompt", default="v1", help="eval/prompts/ içindeki dosya adı, uzantısız")
+    parser.add_argument("--prompt", default="v2", help="eval/prompts/ içindeki dosya adı, uzantısız")
     parser.add_argument("--testset", type=Path, default=REPO_ROOT / "eval" / "testset" / "ornek.jsonl")
     args = parser.parse_args()
 

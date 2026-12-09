@@ -53,7 +53,7 @@ class GeminiEngine(FeedbackEngine):
     def __init__(
         self,
         model: str = "gemini-3.5-flash-lite",
-        prompt: str = "v1",
+        prompt: str = "v2",
         min_interval: float = 4.0,
         max_retries: int = 3,
         retry_wait: float = 15.0,
