@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
 from string import Template
 
@@ -40,29 +41,65 @@ def parse_json(raw: str) -> dict:
 
 
 class GeminiEngine(FeedbackEngine):
-    """Gemini API (varsayılan: Flash-Lite). GEMINI_API_KEY .env içinde olmalı."""
+    """Gemini API (varsayılan: Flash-Lite). GEMINI_API_KEY .env içinde olmalı.
 
-    def __init__(self, model: str = "gemini-2.5-flash-lite", prompt: str = "v1") -> None:
+    Ücretsiz katmanın düşük limitleri için:
+    - iki istek arasında en az `min_interval` saniye bekler,
+    - 429 (limit doldu) ya da 503 (sunucu yoğun) gelirse artan aralıklarla `max_retries` kez yeniden dener.
+    """
+
+    RETRY_CODES = {429, 503}
+
+    def __init__(
+        self,
+        model: str = "gemini-2.5-flash-lite",
+        prompt: str = "v1",
+        min_interval: float = 4.0,
+        max_retries: int = 3,
+        retry_wait: float = 15.0,
+    ) -> None:
         from google import genai  # yalnızca bu motor kullanılınca gerekir
 
         load_env()
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
-            raise RuntimeError("GEMINI_API_KEY bulunamadı. .env.example'ı .env olarak kopyalayıp anahtarı yaz.")
+            raise RuntimeError("GEMINI_API_KEY bulunamadı. .env dosyasına anahtarı yaz.")
         self._client = genai.Client(api_key=api_key)
         self._model = model
         self._prompt = prompt
+        self._min_interval = min_interval
+        self._max_retries = max_retries
+        self._retry_wait = retry_wait
+        self._last_call = 0.0
         self.name = f"{model} / prompt {prompt}"
 
-    def _generate(self, request: FeedbackRequest) -> dict:
+    def _call(self, contents: str):
         from google.genai import types
 
-        response = self._client.models.generate_content(
+        wait = self._min_interval - (time.monotonic() - self._last_call)
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
+        return self._client.models.generate_content(
             model=self._model,
-            contents=render_prompt(self._prompt, request),
+            contents=contents,
             config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
         )
-        return parse_json(response.text)
+
+    def _generate(self, request: FeedbackRequest) -> dict:
+        from google.genai import errors
+
+        contents = render_prompt(self._prompt, request)
+        for attempt in range(self._max_retries + 1):
+            try:
+                return parse_json(self._call(contents).text)
+            except errors.APIError as exc:
+                if exc.code not in self.RETRY_CODES or attempt == self._max_retries:
+                    raise
+                delay = self._retry_wait * 2**attempt
+                print(f"    {exc.code}: limit/yoğunluk, {delay:.0f} sn bekleyip yeniden deneniyor...")
+                time.sleep(delay)
+        raise AssertionError("ulaşılamaz")
 
 
 class DummyEngine(FeedbackEngine):
