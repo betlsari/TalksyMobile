@@ -41,7 +41,7 @@ def parse_json(raw: str) -> dict:
 
 
 class GeminiEngine(FeedbackEngine):
-    """Gemini API (varsayılan: Flash-Lite). GEMINI_API_KEY .env içinde olmalı.
+    """Gemini API (varsayılan: 3.5 Flash-Lite; 2.5 Flash-Lite yeni kullanıcılara kapalı). GEMINI_API_KEY .env içinde olmalı.
 
     Ücretsiz katmanın düşük limitleri için:
     - iki istek arasında en az `min_interval` saniye bekler,
@@ -52,7 +52,7 @@ class GeminiEngine(FeedbackEngine):
 
     def __init__(
         self,
-        model: str = "gemini-2.5-flash-lite",
+        model: str = "gemini-3.5-flash-lite",
         prompt: str = "v1",
         min_interval: float = 4.0,
         max_retries: int = 3,

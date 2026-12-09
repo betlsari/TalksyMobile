@@ -96,7 +96,7 @@ def summarize(engine_name: str, testset: Path, rows: list[dict]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Talksy geri bildirim değerlendirmesi")
     parser.add_argument("--engine", choices=sorted(ENGINES), default="gemini")
-    parser.add_argument("--model", help="Motorun model adı (ör. gemini-2.5-flash-lite)")
+    parser.add_argument("--model", help="Motorun model adı (ör. gemini-3.5-flash-lite, gemini-3.1-flash-lite)")
     parser.add_argument("--prompt", default="v1", help="eval/prompts/ içindeki dosya adı, uzantısız")
     parser.add_argument("--testset", type=Path, default=REPO_ROOT / "eval" / "testset" / "ornek.jsonl")
     args = parser.parse_args()
