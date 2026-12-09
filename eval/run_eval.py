@@ -1,7 +1,7 @@
 """Test setini bir geri bildirim motorunda çalıştırır ve rapor yazar.
 
 Kullanım (repo kök klasöründen):
-    python -m eval.run_eval --engine dummy
+    python -m eval.run_eval --engine dummy --testset eval/testset/ornek.jsonl   (hızlı deneme, 3 örnek)
     python -m eval.run_eval --engine gemini
     python -m eval.run_eval --engine gemini --model gemini-3.1-flash-lite --prompt v1
 
@@ -100,7 +100,7 @@ def main() -> None:
     parser.add_argument("--engine", choices=sorted(ENGINES), default="gemini")
     parser.add_argument("--model", help="Motorun model adı (ör. gemini-3.5-flash-lite, gemini-3.1-flash-lite)")
     parser.add_argument("--prompt", default="v2", help="eval/prompts/ içindeki dosya adı, uzantısız")
-    parser.add_argument("--testset", type=Path, default=REPO_ROOT / "eval" / "testset" / "ornek.jsonl")
+    parser.add_argument("--testset", type=Path, default=REPO_ROOT / "eval" / "testset" / "testset_v1.jsonl")
     args = parser.parse_args()
 
     options = {"prompt": args.prompt}
