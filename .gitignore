@@ -12,3 +12,6 @@ eval/results/raw/
 Thumbs.db
 .vscode/
 .idea/
+
+# Ses kayıtları kişisel veri, Git'e girmez
+eval/asr/kayitlar/
