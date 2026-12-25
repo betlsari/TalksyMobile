@@ -8,7 +8,7 @@ import { countErrors, errorLabel, minutesOf, type Session } from '../data/models
 import { averageScore, dayLabel, streak, totalMinutes, week } from '../data/stats';
 import { useStore } from '../data/store';
 import { pickTopics, SLICES, type Topic } from '../data/topics';
-import { feedbackRoute, useNav, type Props } from '../nav';
+import { useNav, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
 import { Bar, Btn, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Tabs } from '../ui/common';
 import { m, px, S, shadow } from '../ui/scale';
@@ -183,7 +183,7 @@ function HistoryTab({ onTab }: TabProps) {
       <ScrollView contentContainerStyle={S({ paddingTop: 66 + m.top, paddingHorizontal: 20, paddingBottom: 108 + m.bottom, gap: 12 })}>
         <View style={S({ paddingHorizontal: 4, paddingBottom: 10, gap: 6 })}>
           <Title size={34}>Konuşmaların</Title>
-          <T size={16} c={C.muted}>{sessions.length ? 'Dokun, geri bildirimi yeniden oku.' : 'İlk konuşman burada görünecek.'}</T>
+          <T size={16} c={C.muted}>{sessions.length ? 'Dokun, ne dediğini ve hatalarını gör.' : 'İlk konuşman burada görünecek.'}</T>
         </View>
         {sessions.map((s) => <HistoryRow key={s.date + s.topic} s={s} />)}
       </ScrollView>
@@ -199,7 +199,7 @@ function HistoryRow({ s }: { s: Session }) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => nav.navigate(feedbackRoute(s), { session: s })}
+      onPress={() => nav.navigate('Session', { session: s })}
       style={[
         S({ height: 88, borderRadius: 24, paddingHorizontal: 14, gap: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: C.white }),
         { boxShadow: shadow(3, '#D9E1FF') },

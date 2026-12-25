@@ -1,7 +1,7 @@
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G as Group, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 
@@ -153,8 +153,8 @@ export function Ring({ size, value, stroke, track, colors, children }: { size: n
   const r = (size - stroke) / 2;
   const len = 2 * Math.PI * r;
   const v = Math.min(1, Math.max(0, value));
-  // Aynı ekrandaki halkalar birbirinin geçişini almasın.
-  const id = `r${size}${colors.join('')}`.replace(/\W/g, '');
+  // Halkalar birbirinin geçişini almasın.
+  const id = `r${useId()}`.replace(/\W/g, '');
   return (
     <View style={S({ width: size, height: size, alignItems: 'center', justifyContent: 'center' })}>
       <Svg width={px(size)} height={px(size)} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} style={StyleSheet.absoluteFill}>

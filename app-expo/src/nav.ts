@@ -20,6 +20,7 @@ export type Routes = {
   Evaluating: { topic: string; seconds: number; audio: string | null };
   Mistakes: { session: Session; start?: number };
   Result: { session: Session };
+  Session: { session: Session };
 };
 export type Props<R extends keyof Routes> = NativeStackScreenProps<Routes, R>;
 export const useNav = () => useNavigation<NativeStackNavigationProp<Routes>>();
