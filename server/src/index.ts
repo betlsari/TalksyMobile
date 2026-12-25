@@ -63,22 +63,29 @@ async function readFeedbackRequest(request: Request): Promise<FeedbackRequest> {
   return { text: text as string, topic: topic as string, level: level as Level, duration_sec: duration_sec as number | null };
 }
 
-/** Günlük hakkı harcar, işi yapar. İş başarısızsa kullanıcının hakkını geri verir. */
-async function metered<T>(kind: string, request: Request, env: Env, device: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
-  const usage = env.USAGE.get(env.USAGE.idFromName('all'));
-  const day = dayOf(Date.now());
-  const mine = `${kind}:device:${device}`;
-  const full = await usage.take(day, [
-    { key: mine, max: env.PER_DEVICE },
-    { key: `${kind}:ip:${ipKey(request.headers.get('cf-connecting-ip') ?? '')}`, max: env.PER_IP },
-    { key: `${kind}:total`, max: env.TOTAL },
-  ]);
+type Kind = 'transcribe' | 'evaluate';
+const usageOf = (env: Env) => env.USAGE.get(env.USAGE.idFromName('all'));
+const deviceKey = (kind: Kind, device: string) => `${kind}:device:${device}`;
+const limitsOf = (kind: Kind, request: Request, env: Env, device: string) => [
+  { key: deviceKey(kind, device), max: env.PER_DEVICE },
+  { key: `${kind}:ip:${ipKey(request.headers.get('cf-connecting-ip') ?? '')}`, max: env.PER_IP },
+  { key: `${kind}:total`, max: env.TOTAL },
+];
+/** Yalnızca toplam sınır (sırası 2) dolduysa sorun kullanıcıda değildir. */
+const refuse = (full: number | null) => {
   if (full !== null) throw full === 2 ? new Fail(503, 'busy') : new Fail(429, 'daily_limit');
+};
+
+/** Günlük hakkı harcar, işi yapar. İş başarısızsa kullanıcının hakkını geri verir. */
+async function metered<T>(kind: Kind, request: Request, env: Env, device: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const usage = usageOf(env);
+  const day = dayOf(Date.now());
+  refuse(await usage.take(day, limitsOf(kind, request, env, device)));
   try {
     return await work(AbortSignal.timeout(TIMEOUT_MS));
   } catch (e) {
     // IP ve toplam sayaç geri alınmaz: başarısız istek de modele para ödetmiş olabilir.
-    await usage.giveBack(day, mine);
+    await usage.giveBack(day, deviceKey(kind, device));
     if (e instanceof Fail) throw e;
     console.error(`${kind} başarısız:`, e instanceof Error ? `${e.name}: ${e.message}` : 'bilinmeyen hata');
     throw new Fail(502, 'ai_failed');
@@ -87,11 +94,16 @@ async function metered<T>(kind: string, request: Request, env: Env, device: stri
 
 async function route(request: Request, env: Env, engine: Engine): Promise<object> {
   const { pathname } = new URL(request.url);
-  if (pathname !== '/v1/transcribe' && pathname !== '/v1/evaluate') throw new Fail(404, 'not_found');
-  if (request.method !== 'POST') throw new Fail(405, 'bad_method');
+  if (!['/v1/quota', '/v1/transcribe', '/v1/evaluate'].includes(pathname)) throw new Fail(404, 'not_found');
+  if (request.method !== (pathname === '/v1/quota' ? 'GET' : 'POST')) throw new Fail(405, 'bad_method');
   const device = request.headers.get('x-device-id') ?? '';
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(device)) throw new Fail(400, 'bad_device');
   const id = device.toLowerCase();
+
+  if (pathname === '/v1/quota') {
+    refuse(await usageOf(env).full(dayOf(Date.now()), limitsOf('transcribe', request, env, id)));
+    return { ok: true };
+  }
 
   if (pathname === '/v1/transcribe') {
     const type = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
@@ -115,7 +127,14 @@ async function route(request: Request, env: Env, engine: Engine): Promise<object
 }
 
 export async function handle(request: Request, env: Env, engine?: Engine): Promise<Response> {
-  const reply = (body: object, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+  const headers: Record<string, string> = { 'cache-control': 'no-store' };
+  // Telefonda gerekmez; yalnızca uygulamayı tarayıcıda denerken açılır (npm run dev).
+  if (env.ALLOW_ORIGIN) {
+    headers['access-control-allow-origin'] = env.ALLOW_ORIGIN;
+    headers['access-control-allow-headers'] = 'content-type, x-device-id';
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  }
+  const reply = (body: object, status = 200) => Response.json(body, { status, headers });
   try {
     const chosen = engine ?? ENGINES[env.ENGINE]?.(env);
     if (!chosen) throw new Error(`Bilinmeyen ENGINE: ${env.ENGINE}`);

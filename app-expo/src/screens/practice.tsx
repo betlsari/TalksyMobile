@@ -3,10 +3,12 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
 
+import { troubleOf, type Trouble } from '../data/engine';
 import { countWords, minutesOf, type Session } from '../data/models';
 import { check, loudness, speechOptions, type Problem } from '../data/recording';
 import { deleteRecording } from '../data/recordingFile';
 import { useStore } from '../data/store';
+import { troubles } from '../data/troubles';
 import { feedbackRoute, goHome, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
 import { Bar, Btn, Gap, Gradient, LinkBtn, native, NavBtn, Page, Ring, Screen, Sheet, Spacer } from '../ui/common';
@@ -19,13 +21,24 @@ import { useClock } from '../ui/useClock';
 export function DurationScreen({ navigation, route }: Props<'Duration'>) {
   const { topic } = route.params;
   const [minutes, setMinutes] = useState(1);
-  /** İzin verilmedi. again: telefon yeniden sorabilir; değilse ayarlardan açılır. */
-  const [denied, setDenied] = useState<{ again: boolean } | null>(null);
-  // Hazırlık süresi izin penceresiyle bölünmesin diye mikrofon izni burada istenir.
+  const { engine } = useStore();
+  const [checking, setChecking] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  // Boşuna konuşulmasın diye internet, günlük hak ve mikrofon izni konuşmadan önce burada kontrol edilir.
   async function next() {
-    const { granted, canAskAgain } = await requestRecordingPermissionsAsync();
-    setDenied(granted ? null : { again: canAskAgain || !native });
-    if (granted) navigation.navigate('Prepare', { topic, minutes });
+    setNotice(null);
+    setChecking(true);
+    try {
+      await engine.ready();
+      const { granted, canAskAgain } = await requestRecordingPermissionsAsync();
+      if (granted) navigation.navigate('Prepare', { topic, minutes });
+      else setNotice(canAskAgain || !native ? askMic : openMic);
+    } catch (e) {
+      const { title, text, again } = troubles[troubleOf(e)];
+      setNotice({ title, text, button: again ? 'Tekrar dene' : undefined });
+    } finally {
+      setChecking(false);
+    }
   }
   return (
     <Screen>
@@ -47,15 +60,15 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
         <Spacer />
         <T size={14} c={C.muted} center>Başlamadan önce 20 saniye hazırlanırsın.</T>
         <Gap h={14} />
-        <Btn label="Hazırlan" onPress={next} />
+        <Btn label={checking ? 'Bir saniye…' : 'Hazırlan'} onPress={checking ? undefined : next} />
       </Page>
-      {denied && (
-        <MicSheet
-          again={denied.again}
-          onClose={() => setDenied(null)}
-          onFix={() => {
-            if (denied.again) return next();
-            setDenied(null);
+      {notice && (
+        <NoticeSheet
+          {...notice}
+          onClose={() => setNotice(null)}
+          onPress={() => {
+            if (notice !== openMic) return next();
+            setNotice(null);
             Linking.openSettings();
           }}
         />
@@ -64,21 +77,30 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
   );
 }
 
-function MicSheet({ again, onFix, onClose }: { again: boolean; onFix: () => void; onClose: () => void }) {
+/** button yoksa yapılacak bir şey yoktur, yalnızca kapatılır. */
+type Notice = { title: string; text: string; button?: string };
+const askMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Konuşmanı değerlendirebilmem için mikrofon izni ver.', button: 'İzin ver' };
+const openMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Mikrofon izni kapalı. Telefonunun ayarlarından Talksy için mikrofonu aç.', button: 'Ayarları aç' };
+
+function NoticeSheet({ title, text, button, onPress, onClose }: Notice & { onPress: () => void; onClose: () => void }) {
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
         <Pressable accessibilityLabel="Kapat" onPress={onClose} style={{ flex: 1 }} />
         <Sheet>
-          <Title size={24}>Seni duymam gerekiyor</Title>
+          <Title size={24}>{title}</Title>
           <Gap h={8} />
-          <T size={16} c={C.muted}>
-            {again ? 'Konuşmanı değerlendirebilmem için mikrofon izni ver.' : 'Mikrofon izni kapalı. Telefonunun ayarlarından Talksy için mikrofonu aç.'}
-          </T>
+          <T size={16} c={C.muted}>{text}</T>
           <Gap h={22} />
-          <Btn label={again ? 'İzin ver' : 'Ayarları aç'} onPress={onFix} />
-          <Gap h={8} />
-          <LinkBtn label="Vazgeç" c={C.muted} onPress={onClose} />
+          {button ? (
+            <>
+              <Btn label={button} onPress={onPress} />
+              <Gap h={8} />
+              <LinkBtn label="Vazgeç" c={C.muted} onPress={onClose} />
+            </>
+          ) : (
+            <Btn label="Tamam" onPress={onClose} />
+          )}
         </Sheet>
       </View>
     </Modal>
@@ -321,7 +343,9 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
     latest.current = store;
   });
   const [speech, setSpeech] = useState<{ text: string; seconds: number } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  /** Yazıya çevrilmiş konuşma: tekrar denenince yeniden çevrilmez, hak harcanmaz. */
+  const said = useRef<{ text: string; seconds: number } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [bar] = useState(() => new Animated.Value(0));
   const [progress, setProgress] = useState(0);
@@ -343,13 +367,14 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
       bar.setValue(0);
       Animated.timing(bar, { toValue: 0.95, duration: 20000, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
       try {
-        const said = await engine.transcribe({ audio, topic, seconds });
+        said.current ??= await engine.transcribe({ audio, topic, seconds });
         if (!alive) return;
-        setSpeech(said);
-        const feedback = await engine.evaluate({ text: said.text, level, topic, seconds: said.seconds });
+        const { text, seconds: spoken } = said.current;
+        setSpeech(said.current);
+        const feedback = await engine.evaluate({ text, level, topic, seconds: spoken });
         if (!alive) return;
         const { now, add } = latest.current;
-        const session: Session = { topic, date: now().toISOString(), level, duration_sec: said.seconds, text: said.text, feedback };
+        const session: Session = { topic, date: now().toISOString(), level, duration_sec: spoken, text, feedback };
         add(session);
         Animated.timing(bar, { toValue: 1, duration: 350, useNativeDriver: false }).start(() => {
           if (alive) navigation.replace(feedbackRoute(session), { session });
@@ -358,7 +383,7 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
         console.warn('Değerlendirme başarısız', e);
         if (!alive) return;
         bar.stopAnimation();
-        setFailed(true);
+        setTrouble(troubleOf(e));
       }
     }
     work();
@@ -373,25 +398,15 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
         <View style={S({ flexDirection: 'row', alignItems: 'center', gap: 18 })}>
           <Buddy size={104} mood="think" />
           <View style={{ flex: 1 }}>
-            <Title size={23} c={C.white} width={m.W - 170}>{failed ? 'Değerlendirme yapılamadı' : 'Değerlendirmen hazırlanıyor'}</Title>
+            <Title size={23} c={C.white} width={m.W - 170}>{trouble ? troubles[trouble].title : 'Değerlendirmen hazırlanıyor'}</Title>
           </View>
         </View>
         <Gap h={20} />
         <Bar value={progress} track="rgba(255,255,255,0.32)" g={G.waitBar} />
         <Gap h={10} />
-        {failed ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setFailed(false);
-              setAttempt(attempt + 1);
-            }}
-          >
-            <T size={15} w={600} c={C.white}>Bir sorun çıktı. Tekrar denemek için dokun.</T>
-          </Pressable>
-        ) : (
-          <T size={15} c={C.white}>Bu sırada konuşmana göz atabilirsin.</T>
-        )}
+        <T size={15} c={C.white}>
+          {trouble ? troubles[trouble].text : speech ? 'Bu sırada konuşmana göz atabilirsin.' : 'Konuşmanı yazıya çeviriyorum.'}
+        </T>
       </View>
       <Sheet top={268} pad={26} bottom={-m.bottom}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -400,8 +415,31 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
         </View>
         <Gap h={14} />
         <ScrollView contentContainerStyle={S({ paddingBottom: 28 + m.bottom })}>
-          <T size={17} h={1.68}>{speech?.text ?? ''}</T>
+          <T size={17} h={1.68} c={speech ? C.ink : C.muted}>{speech?.text ?? (trouble ? 'Konuşman yazıya çevrilemedi.' : 'Metin birazdan burada görünecek.')}</T>
         </ScrollView>
+        {trouble && (
+          <View style={S({ paddingTop: 12, paddingBottom: 33 + m.bottom })}>
+            {troubles[trouble].again && (
+              <>
+                <Btn
+                  label="Tekrar dene"
+                  onPress={() => {
+                    setTrouble(null);
+                    setAttempt(attempt + 1);
+                  }}
+                />
+                <Gap h={8} />
+              </>
+            )}
+            {trouble === 'no_speech' && (
+              <>
+                <Btn label="Yeniden konuş" onPress={() => navigation.replace('Duration', { topic })} />
+                <Gap h={8} />
+              </>
+            )}
+            <LinkBtn label="Çarka dön" onPress={() => goHome(navigation)} />
+          </View>
+        )}
       </Sheet>
     </Screen>
   );

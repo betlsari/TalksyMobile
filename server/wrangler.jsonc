@@ -9,6 +9,8 @@
   "vars": {
     // Kullanılan model: src/engines.ts içindeki adlardan biri.
     "ENGINE": "sample",
+    // Yayında boş kalır; tarayıcıdan denemek için "npm run dev" doldurur.
+    "ALLOW_ORIGIN": "",
     // Günlük sınırlar. Ses ve metin istekleri ayrı sayılır; bir konuşma her birinden bir tane harcar.
     "PER_DEVICE": 5,
     "PER_IP": 100,

@@ -15,10 +15,16 @@ export class Usage extends DurableObject<Env> {
     return this.sql.exec<{ n: number }>('SELECT n FROM used WHERE key = ? AND day = ?', key, day).toArray()[0]?.n ?? 0;
   }
 
+  /** Dolan ilk sınırın sırası; hepsinde yer varsa null. Hak harcamaz. */
+  full(day: string, limits: Limit[]): number | null {
+    const i = limits.findIndex((l) => this.count(l.key, day) >= l.max);
+    return i < 0 ? null : i;
+  }
+
   /** Hepsinde yer varsa birer hak harcar. Yoksa hiçbirini harcamaz ve dolan sınırın sırasını döndürür. */
   take(day: string, limits: Limit[]): number | null {
-    const full = limits.findIndex((l) => this.count(l.key, day) >= l.max);
-    if (full >= 0) return full;
+    const full = this.full(day, limits);
+    if (full !== null) return full;
     // Yeni günün ilk isteğinde dünkü sayaçlar (cihaz kimliği ve IP) silinir.
     const last = this.ctx.storage.kv.get<string>('day');
     if (last !== day) {

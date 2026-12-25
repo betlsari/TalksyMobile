@@ -15,12 +15,13 @@ npm run typecheck
 
 ## İstekler
 
-İkisi de `POST` ve `x-device-id: <uuid>` başlığı ister. Kimliği uygulama ilk açılışta rastgele üretir.
+Hepsi `x-device-id: <uuid>` başlığı ister. Kimliği uygulama ilk açılışta rastgele üretir.
 
 | Yol | Gövde | Cevap |
 |---|---|---|
-| `/v1/transcribe` | ses dosyasının kendisi, `content-type: audio/mp4` (en çok 3 MB) | `{ "text": "..." }` |
-| `/v1/evaluate` | `{ "text", "level", "topic", "duration_sec" }` (`SOZLESME.md` 1. bölüm) | `eval/schema/feedback.schema.json` |
+| `GET /v1/quota` | yok | `{ "ok": true }` ya da `daily_limit` / `busy`; hak harcamaz |
+| `POST /v1/transcribe` | ses dosyasının kendisi, `content-type: audio/mp4` (en çok 3 MB) | `{ "text": "..." }` |
+| `POST /v1/evaluate` | `{ "text", "level", "topic", "duration_sec" }` (`SOZLESME.md` 1. bölüm) | `eval/schema/feedback.schema.json` |
 
 Hatalar `{ "error": "<kod>" }` biçimindedir:
 

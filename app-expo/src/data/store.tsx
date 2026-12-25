@@ -7,7 +7,8 @@ import { levels, type Level, type Session } from './models';
 /** Seviye ve geçmiş; telefonda saklanır, hesap gerekmez. */
 export type Saved = { level: Level | null; sessions: Session[] };
 
-export async function loadSaved(): Promise<Saved> {
+/** demo: örnek motorla geçmiş ve ilerleme ekranları boş görünmesin. */
+export async function loadSaved(demo: boolean): Promise<Saved> {
   let level: Level | null = null;
   let sessions: Session[] | null = null;
   try {
@@ -17,8 +18,7 @@ export async function loadSaved(): Promise<Saved> {
   } catch (e) {
     console.warn('Kayıtlar okunamadı', e);
   }
-  // Örnek motor kullanılırken geçmiş boş görünmesin. Gerçek model bağlanınca [] olacak.
-  return { level, sessions: sessions ?? demoHistory(new Date()) };
+  return { level, sessions: sessions ?? (demo ? demoHistory(new Date()) : []) };
 }
 
 const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch((e) => console.warn('Kaydedilemedi', e));

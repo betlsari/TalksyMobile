@@ -11,6 +11,9 @@ import { Platform, useWindowDimensions, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { sampleEngine, type SpeechEngine } from './src/data/engine';
+import { deviceId } from './src/data/deviceId';
+import { readRecording } from './src/data/recordingFile';
+import { serverEngine } from './src/data/serverEngine';
 import { loadSaved, StoreProvider, type Saved } from './src/data/store';
 import { findPreview } from './src/dev/preview';
 import type { Routes } from './src/nav';
@@ -21,8 +24,10 @@ import { DurationScreen, EvaluatingScreen, PrepareScreen, RecordScreen } from '.
 import { measure } from './src/ui/scale';
 import { G } from './src/ui/theme';
 
-// Gerçek model hazır olunca yalnızca bu satır değişecek.
-const defaultEngine = sampleEngine();
+// Sunucu adresi verilmezse örnek motor çalışır. Mağazaya örnek verili sürüm çıkmasın diye yayında adres şarttır.
+const url = process.env.EXPO_PUBLIC_SERVER_URL;
+if (!url && !__DEV__) throw new Error('EXPO_PUBLIC_SERVER_URL ayarlanmamış');
+const defaultEngine = url ? serverEngine({ url, deviceId, read: readRecording }) : sampleEngine();
 
 const preview = __DEV__ && Platform.OS === 'web' ? findPreview(window.location.search) : null;
 const Stack = createNativeStackNavigator<Routes>();
@@ -31,7 +36,7 @@ export default function App({ engine = defaultEngine }: { engine?: SpeechEngine 
   const [fontsReady, fontError] = useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold, Lexend_700Bold, Lexend_800ExtraBold });
   const [saved, setSaved] = useState<Saved | null>(preview?.saved ?? null);
   useEffect(() => {
-    if (!preview) loadSaved().then(setSaved);
+    if (!preview) loadSaved(!url).then(setSaved);
   }, []);
   if (!saved || (!fontsReady && !fontError)) return <View style={{ flex: 1, backgroundColor: G.day.colors[0] }} />;
   return (

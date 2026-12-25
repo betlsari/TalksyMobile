@@ -22,18 +22,21 @@ Onaylanan 15 ekranın Expo (React Native) sürümü. iPhone ve Android'de **Expo
 
 Ölçüler tasarımdaki 390 birimlik genişliğe göredir; `src/ui/scale.ts` bunları her telefona uyarlar.
 
-## Gerçek model nasıl bağlanır
+## Sunucuya bağlamak
 
-`src/data/engine.ts` içindeki `SpeechEngine` arayüzünü uygula (`transcribe`, `evaluate`) ve
-`App.tsx` içindeki `defaultEngine` satırını değiştir. Geri bildirim biçimi `SOZLESME.md` ile aynıdır.
-Modelin telefonda mı sunucuda mı çalışacağı henüz kararlaştırılmadı; arayüz ikisine de uyar.
-Telefonda çalışacaksa Expo Go yetmeyebilir, kendi geliştirme sürümümüzü derlemek gerekir.
+Adres verilmezse uygulama internetsiz, örnek veriyle çalışır. Sunucuyla denemek için:
+
+1. `server/` klasöründe `npm install`, sonra `npm run dev`.
+2. `.env.example` dosyasını `.env.local` olarak kopyala. Tarayıcı için adres `http://localhost:8787`; telefon için bilgisayarın Wi-Fi adresi, örneğin `http://192.168.1.20:8787`.
+3. `npx expo start --clear` (tarayıcı için `--web`).
+
+Yayın sürümünde adres şarttır ve `https` olmalıdır; yoksa uygulama açılmaz. Model sunucuda seçilir (`server/README.md`), uygulama değişmez.
 
 ## Henüz gerçek olmayanlar
 
-- Ses gerçekten kaydedilir ama henüz dinlenmez: konuşma metni ve geri bildirim önceden yazılmış örneklerdir.
+- Ses kaydedilip sunucuya gönderilir ama model henüz bağlı değildir: metin ve geri bildirim örnektir.
 - Kayıt (`m4a`, tek kanal, 16 kHz) `transcribe` işlevine `audio` adresiyle gelir ve değerlendirme ekranından çıkınca silinir.
-- Geçmiş ilk açılışta örnek kayıtlarla dolar.
+- Sunucu adresi verilmediğinde geçmiş ilk açılışta örnek kayıtlarla dolar.
 - Seviye testi soruları taslaktır, bir İngilizce öğretmeni kontrol etmeli.
 - "Daha doğal söyle", "Yeni kelimeler" ve "Şunlara çalış" listelerinin tasarımı çizilmedi, görünümleri geçicidir.
 - "Bu düzeltme yanlışsa bildir" yalnızca ekranda işaretler, bir yere göndermez.

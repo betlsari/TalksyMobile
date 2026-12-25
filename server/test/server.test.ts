@@ -63,6 +63,24 @@ test('Cihaz sınırı: eşzamanlı isteklerle de aşılmaz', async () => {
   expect((await evaluate(ask, { device }))[0]).toBe(200); // metin ayrı sayılır
 });
 
+test('Hak sorgusu hak harcamaz', async () => {
+  const device = crypto.randomUUID();
+  const quota = async () => {
+    const res = await handle(new Request('https://x/v1/quota', { headers: { 'x-device-id': device } }), env);
+    return [res.status, await res.json()];
+  };
+  for (let i = 0; i < 7; i++) expect(await quota()).toEqual([200, { ok: true }]);
+  for (let i = 0; i < env.PER_DEVICE; i++) await speak({ device });
+  expect(await quota()).toEqual([429, { error: 'daily_limit' }]);
+});
+
+test('Tarayıcı izni yalnızca ayarlanınca açılır', async () => {
+  const options = () => new Request('https://x/v1/quota', { method: 'OPTIONS' });
+  expect((await handle(options(), env)).status).toBe(405);
+  const res = await handle(options(), { ...env, ALLOW_ORIGIN: 'http://localhost:8081' } as unknown as Env);
+  expect([res.status, res.headers.get('access-control-allow-origin')]).toEqual([204, 'http://localhost:8081']);
+});
+
 test('IP ve toplam sınırı', async () => {
   const same = { ip: '5.5.5.5', limits: { PER_IP: 2 } as unknown as Partial<Env> };
   expect([(await speak(same))[0], (await speak(same))[0], (await speak(same))[0]]).toEqual([200, 200, 429]);
