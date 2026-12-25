@@ -21,6 +21,7 @@ import type { Routes } from './src/nav';
 import { MistakesScreen, ResultScreen } from './src/screens/feedback';
 import { HomeScreen } from './src/screens/home';
 import { LevelResultScreen, LevelScreen, LevelTestScreen } from './src/screens/level';
+import { LicensesScreen } from './src/screens/licenses';
 import { DurationScreen, EvaluatingScreen, PrepareScreen, RecordScreen } from './src/screens/practice';
 import { SettingsScreen } from './src/screens/settings';
 import { measure } from './src/ui/scale';
@@ -65,6 +66,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
             <Stack.Screen name="LevelResult" component={LevelResultScreen} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="Licenses" component={LicensesScreen} />
             <Stack.Screen name="Duration" component={DurationScreen} />
             <Stack.Screen name="Prepare" component={PrepareScreen} />
             <Stack.Screen name="Record" component={RecordScreen} />

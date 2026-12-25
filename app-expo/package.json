@@ -40,6 +40,7 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
+    "licenses": "node scripts/licenses.js",
     "check:release": "node scripts/check-release.js",
     "eas-build-pre-install": "node scripts/check-release.js"
   },

@@ -67,3 +67,7 @@ eas init            # app.json'a proje kimliğini ekler, commit edilmeli
 npm run typecheck
 npm test
 ```
+
+Bunlar GitHub'a her gönderimde kendiliğinden çalışır (`.github/workflows/test.yml`).
+
+Paket ekler ya da çıkarırsan `npm run licenses` ile lisans listesini yenile.

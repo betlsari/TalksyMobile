@@ -86,6 +86,7 @@ export function SettingsScreen({ navigation }: Props<'Settings'>) {
             onPress={sessions.length ? () => setAsking('history') : undefined}
           />
           <Row title="Gizlilik politikası" sub="Verilerin nasıl kullanılıyor?" onPress={() => openPolicy().then(setNotice)} />
+          <Row title="Açık kaynak lisansları" sub="Kullandığımız yazılımlar" onPress={() => navigation.navigate('Licenses')} />
         </View>
         <Spacer />
         <T size={14} c={C.muted} center>{`Talksy ${app.expo.version}${TEST_BUILD ? ' (test sürümü)' : ''}`}</T>
