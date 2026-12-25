@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "talksy-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Ücretsiz plandaki limit sayaçları burada tutulur.
+  "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "Usage" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Usage"] }],
+  "vars": {
+    // Kullanılan model: src/engines.ts içindeki adlardan biri.
+    "ENGINE": "sample",
+    // Günlük sınırlar. Ses ve metin istekleri ayrı sayılır; bir konuşma her birinden bir tane harcar.
+    "PER_DEVICE": 5,
+    "PER_IP": 100,
+    // Bütün kullanıcıların toplamı: beklenmedik faturaya karşı son sigorta.
+    "TOTAL": 1000
+  }
+}
