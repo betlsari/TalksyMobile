@@ -1,6 +1,7 @@
+import { useFocusEffect } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, BackHandler, Easing, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 import { countErrors, errorLabel, minutesOf, type Session } from '../data/models';
@@ -9,7 +10,7 @@ import { useStore } from '../data/store';
 import { pickTopics, SLICES, type Topic } from '../data/topics';
 import { feedbackRoute, useNav, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
-import { Bar, Btn, Gap, Icon, LinkBtn, native, Ring, Screen, Sheet, Tabs } from '../ui/common';
+import { Bar, Btn, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Tabs } from '../ui/common';
 import { m, px, S, shadow } from '../ui/scale';
 import { T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
@@ -67,6 +68,30 @@ function WheelTab({ topics, start, onTab }: TabProps & { topics: Topic[]; start?
     await move(1);
     busy.current = false;
   }
+
+  /** Konudan vazgeçilir: kart iner, çark ortaya döner. */
+  async function close() {
+    if (busy.current) return;
+    busy.current = true;
+    if (!(await move(0))) return;
+    setWin(null);
+    busy.current = false;
+  }
+  const latest = useRef(close);
+  useEffect(() => {
+    latest.current = close;
+  });
+  // Android'in geri tuşu da uygulamadan çıkmak yerine kartı kapatır.
+  useFocusEffect(
+    useCallback(() => {
+      if (!open) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        latest.current();
+        return true;
+      });
+      return () => back.remove();
+    }, [open]),
+  );
 
   const slide = (a: number, b: number) => reveal.interpolate({ inputRange: [0, 1], outputRange: [px(a), px(b)] });
   // Tasarım 844 yüksekliğe göre; fark çarkın altına ve üstüne paylaştırılır.
@@ -138,6 +163,9 @@ function WheelTab({ topics, start, onTab }: TabProps & { topics: Topic[]; start?
             <Gap h={10} />
             <LinkBtn label="Tekrar çevir" onPress={spin} />
           </Sheet>
+          <View style={S({ position: 'absolute', right: 18, top: 18 })}>
+            <NavBtn icon="cross" label="Vazgeç" onPress={close} />
+          </View>
           <View pointerEvents="none" style={S({ position: 'absolute', left: 0, right: 0, top: -50, alignItems: 'center' })}>
             <Buddy size={94} mood="party" />
           </View>
