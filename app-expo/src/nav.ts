@@ -22,6 +22,8 @@ export type Routes = {
   Result: { session: Session };
   Session: { session: Session };
   Calendar: undefined;
+  /** type: SOZLESME.md'deki hata türü */
+  ErrorType: { type: string };
   Tips: { session: Session };
 };
 export type Props<R extends keyof Routes> = NativeStackScreenProps<Routes, R>;

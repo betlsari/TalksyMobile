@@ -59,7 +59,7 @@ eas init            # app.json'a proje kimliğini ekler, commit edilmeli
 - Ses kaydedilip sunucuya gönderilir ama model henüz bağlı değildir: metin ve geri bildirim örnektir.
 - Kayıt (`m4a`, tek kanal, 16 kHz) `transcribe` işlevine `audio` adresiyle gelir ve değerlendirme ekranından çıkınca silinir.
 - Sunucu adresi verilmediğinde geçmiş ilk açılışta örnek kayıtlarla dolar.
-- Seviye testi soruları ve 150 konu (`src/data/topics.ts`) taslaktır, bir İngilizce öğretmeni kontrol etmeli.
+- Seviye testi soruları, 150 konu (`src/data/topics.ts`) ve hata kuralları (`src/data/rules.ts`) taslaktır, bir İngilizce öğretmeni kontrol etmeli.
 
 ## Kontrol
 

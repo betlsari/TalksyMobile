@@ -273,13 +273,21 @@ function ProgressTab({ onTab }: TabProps) {
         {!mistakes.length && <T size={15} c={C.muted}>Konuştukça burada göreceksin.</T>}
         <View style={S({ gap: 13 })}>
           {mistakes.map(({ type, n }, i) => (
-            <View key={type} style={S({ gap: 5 })}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T size={15} w={500}>{errorLabel(type)}</T>
+            <Pressable
+              key={type}
+              accessibilityRole="button"
+              accessibilityLabel={`${errorLabel(type)}, ${n} kez`}
+              hitSlop={6}
+              onPress={() => nav.navigate('ErrorType', { type })}
+              style={S({ gap: 5 })}
+            >
+              <View style={S({ flexDirection: 'row', alignItems: 'center', gap: 4 })}>
+                <T size={15} w={500} style={{ flex: 1 }}>{errorLabel(type)}</T>
                 <T size={15} w={600}>{n}</T>
+                <Icon name="next" size={16} c={C.muted} />
               </View>
               <Bar value={n / mistakes[0].n} g={i === 0 ? G.mistakeBar : undefined} />
-            </View>
+            </Pressable>
           ))}
         </View>
       </Sheet>
