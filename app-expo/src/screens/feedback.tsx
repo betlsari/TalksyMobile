@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Animated, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { countFillers, errorLabel, highlight, praise, summary, withoutMistake, wordsPerMinute, type Mistake } from '../data/models';
+import { quizable } from '../data/quiz';
 import { useStore } from '../data/store';
 import { goHome, type Props } from '../nav';
 import { Btn, Dot, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Spacer, Tabs, type IconName } from '../ui/common';
@@ -55,6 +56,9 @@ export function MistakesScreen({ navigation, route }: Props<'Mistakes'>) {
   const [x] = useState(() => new Animated.Value(start * step));
 
   const result = () => navigation.replace('Result', { session });
+  // Düzeltmesi yanlış diye bildirilen hata sorulmaz.
+  const quiz = quizable(errors.filter((e) => !reported.includes(e)));
+  const last = index === errors.length - 1;
   const move = (to: number) => (to >= errors.length ? result() : list.current?.scrollTo({ x: to * step, animated: true }));
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { x } } }], {
     useNativeDriver: native,
@@ -111,10 +115,19 @@ export function MistakesScreen({ navigation, route }: Props<'Mistakes'>) {
         })}
       </Animated.ScrollView>
 
+      {last && quiz.length > 0 && (
+        <View style={S({ position: 'absolute', left: 24, right: 24, bottom: 86 + m.bottom })}>
+          <LinkBtn label="Quizi geç, sonucumu gör" c={C.ink} onPress={result} />
+        </View>
+      )}
       <View style={S({ position: 'absolute', left: 24, right: 24, bottom: 33 + m.bottom, flexDirection: 'row', gap: 12 })}>
         {index > 0 && <NavBtn big label="Önceki hata" bg="rgba(255,255,255,0.35)" onPress={() => move(index - 1)} />}
         <View style={{ flex: 1 }}>
-          <Btn label={index === errors.length - 1 ? 'Sonucumu gör' : 'Sonraki hata'} kind="white" onPress={() => move(index + 1)} />
+          {last && quiz.length > 0 ? (
+            <Btn label="Quiz çöz" kind="white" onPress={() => navigation.replace('Quiz', { mistakes: quiz, session })} />
+          ) : (
+            <Btn label={last ? 'Sonucumu gör' : 'Sonraki hata'} kind="white" onPress={() => move(index + 1)} />
+          )}
         </View>
       </View>
       {asking && <DoubtSheet state={asking.state} onNotSaid={() => remove(asking.mistake)} onWrong={() => report(asking.mistake)} onClose={() => setAsking(null)} />}

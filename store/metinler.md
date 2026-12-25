@@ -26,6 +26,7 @@ GERİ BİLDİRİMİNDE NELER VAR?
 • Konuna uygun yeni kelimeler ve örnek cümleler
 • 10 üzerinden puan, konuşma hızın ve “um, like” gibi dolgu sözcüklerin sayısı
 • Sırada neye çalışman gerektiği
+• Kendi hatalarından hazırlanan kısa quiz
 
 SEVİYENE GÖRE
 A2, B1, B2 ve C1 için toplam 150 konu var. Seviyeni bilmiyorsan 10 soruluk kısa test sana bir fikir verir.

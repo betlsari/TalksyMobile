@@ -30,6 +30,7 @@ const shots: Record<string, Shot> = {
   HataGecis: { name: 'Mistakes', params: { session, start: 202 / 354 } },
   Hata4: { name: 'Mistakes', params: { session, start: 3 } },
   Sonuc: { name: 'Result', params: { session } },
+  Quiz: { name: 'Quiz', params: { mistakes: session.feedback.errors, session } },
   Oneriler: { name: 'Tips', params: { session } },
   Konusma: { name: 'Session', params: { session } },
   Gecmis: { name: 'Home', params: { tab: 1 } },

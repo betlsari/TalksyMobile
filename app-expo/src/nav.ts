@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import type { Level, Session } from './data/models';
+import type { Level, Mistake, Session } from './data/models';
 import type { Topic } from './data/topics';
 
 /** frozen: yalnızca önizlemede; sayacı verilen saniyede durdurur. */
@@ -24,6 +24,8 @@ export type Routes = {
   Calendar: undefined;
   /** type: SOZLESME.md'deki hata türü */
   ErrorType: { type: string };
+  /** session: yeni biten konuşma; verilirse quizden sonra sonucu açılır. */
+  Quiz: { mistakes: Mistake[]; session?: Session };
   Tips: { session: Session };
 };
 export type Props<R extends keyof Routes> = NativeStackScreenProps<Routes, R>;

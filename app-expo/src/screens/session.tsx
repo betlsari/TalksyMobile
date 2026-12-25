@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 
 import { markText } from '../data/marks';
 import { errorLabel, highlight, minutesOf } from '../data/models';
+import { quizable } from '../data/quiz';
 import { dayLabel } from '../data/stats';
 import { useStore } from '../data/store';
 import type { Props } from '../nav';
@@ -17,6 +18,8 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
   // Hata silindiyse güncel hâli gösterilir.
   const session = sessions.find((s) => s.date === route.params.session.date) ?? route.params.session;
   const { errors, score } = session.feedback;
+  const tips = listNames.some((name) => listCount(name, session.feedback));
+  const quiz = quizable(errors).length > 0;
   return (
     <Screen color={C.tint}>
       {/* Geri tuşu ve puan kaydırınca da yerinde kalır. */}
@@ -63,9 +66,19 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
           ))}
         </View>
       </ScrollView>
-      {listNames.some((name) => listCount(name, session.feedback)) && (
-        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
-          <Btn label="Öneriler ve kelimeler" onPress={() => navigation.navigate('Tips', { session })} />
+      {/* Hata sayısı ne olursa olsun düğmeler hep görünür. */}
+      {(tips || quiz) && (
+        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom, flexDirection: 'row', gap: 12 })}>
+          {tips && (
+            <View style={{ flex: 1 }}>
+              <Btn label={quiz ? 'Öneriler' : 'Öneriler ve kelimeler'} kind={quiz ? 'white' : 'blue'} onPress={() => navigation.navigate('Tips', { session })} />
+            </View>
+          )}
+          {quiz && (
+            <View style={{ flex: 1 }}>
+              <Btn label="Quiz çöz" onPress={() => navigation.navigate('Quiz', { mistakes: errors })} />
+            </View>
+          )}
         </View>
       )}
     </Screen>
