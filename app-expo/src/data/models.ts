@@ -44,6 +44,12 @@ export type Session = {
   feedback: SpeechFeedback;
 };
 
+/** Kullanıcının söylemediği (yanlış duyulan) hatayı konuşmadan çıkarır. */
+export const withoutMistake = (s: Session, mistake: Mistake): Session => ({
+  ...s,
+  feedback: { ...s.feedback, errors: s.feedback.errors.filter((e) => e !== mistake) },
+});
+
 export const minutesOf = (seconds: number) => Math.min(99, Math.max(1, Math.round(seconds / 60)));
 export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 

@@ -1,11 +1,11 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Animated, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { countFillers, errorLabel, highlight, praise, summary, wordsPerMinute, type Mistake } from '../data/models';
+import { countFillers, errorLabel, highlight, praise, summary, withoutMistake, wordsPerMinute, type Mistake } from '../data/models';
 import { useStore } from '../data/store';
 import { goHome, type Props } from '../nav';
 import { Btn, Dot, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Spacer, Tabs, type IconName } from '../ui/common';
-import { NoticeSheet } from '../ui/notice';
+import { BottomSheet, NoticeSheet } from '../ui/notice';
 import { m, px, S, shadow } from '../ui/scale';
 import { MarkedSentence, T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
@@ -15,23 +15,39 @@ const GAP = 12;
 
 /** 8a-8c. Hatalar: kartlar yana kayar. */
 export function MistakesScreen({ navigation, route }: Props<'Mistakes'>) {
-  const { session, start = 0 } = route.params;
+  const { start = 0 } = route.params;
+  const { engine, update } = useStore();
+  const [session, setSession] = useState(route.params.session);
   const { errors } = session.feedback;
   const [index, setIndex] = useState(Math.round(start));
-  const { engine } = useStore();
-  const [reported, setReported] = useState<number[]>([]);
-  const [asking, setAsking] = useState<{ i: number; state: 'ask' | 'sending' | 'failed' } | null>(null);
-  async function report(i: number) {
-    setAsking({ i, state: 'sending' });
+  const [reported, setReported] = useState<Mistake[]>([]);
+  const [asking, setAsking] = useState<{ mistake: Mistake; state: 'ask' | 'sending' | 'failed' } | null>(null);
+
+  async function report(mistake: Mistake) {
+    setAsking({ mistake, state: 'sending' });
     try {
-      await engine.report({ mistake: errors[i], level: session.level, topic: session.topic });
-      setReported((r) => [...r, i]);
+      await engine.report({ mistake, level: session.level, topic: session.topic });
+      setReported((r) => [...r, mistake]);
       setAsking(null);
     } catch (e) {
       console.warn('Bildirim gönderilemedi', e);
-      setAsking({ i, state: 'failed' });
+      setAsking({ mistake, state: 'failed' });
     }
   }
+
+  /** Yanlış duyulmuş: hata bu konuşmadan, geçmişten ve ilerlemeden silinir. */
+  function remove(mistake: Mistake) {
+    const next = withoutMistake(session, mistake);
+    const left = next.feedback.errors.length;
+    update(next);
+    setAsking(null);
+    if (!left) return navigation.replace('Result', { session: next });
+    setSession(next);
+    const to = Math.min(index, left - 1);
+    setIndex(to);
+    list.current?.scrollTo({ x: to * step, animated: false });
+  }
+
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   // Kart, kenar boşlukları (24) dışında ekranı kaplar; yanda sonrakinin ucu görünür.
   const card = m.W - 48;
@@ -86,10 +102,10 @@ export function MistakesScreen({ navigation, route }: Props<'Mistakes'>) {
         {errors.map((e, i) => {
           // Geçiş bitince önceki kartın solda kalan ucu da ekrandan çıkar.
           const translateX = x.interpolate({ inputRange: [(i + 0.75) * step, (i + 1) * step], outputRange: [0, -px(GAP)], extrapolate: 'clamp' });
-          const flagged = reported.includes(i);
+          const flagged = reported.includes(e);
           return (
             <Animated.View key={i} style={{ transform: [{ translateX }] }}>
-              <MistakeCard e={e} width={card} flagged={flagged} onFlag={() => setAsking({ i, state: 'ask' })} />
+              <MistakeCard e={e} width={card} flagged={flagged} onFlag={() => setAsking({ mistake: e, state: 'ask' })} />
             </Animated.View>
           );
         })}
@@ -101,20 +117,48 @@ export function MistakesScreen({ navigation, route }: Props<'Mistakes'>) {
           <Btn label={index === errors.length - 1 ? 'Sonucumu gör' : 'Sonraki hata'} kind="white" onPress={() => move(index + 1)} />
         </View>
       </View>
-      {asking && (
-        <NoticeSheet
-          title={asking.state === 'failed' ? 'Gönderilemedi' : 'Bu düzeltme yanlış mı?'}
-          text={
-            asking.state === 'failed'
-              ? 'İnternetini kontrol edip tekrar dene.'
-              : 'Yalnızca bu cümle, düzeltmesi, konun ve seviyen Talksy ekibine gider. Kim olduğun kaydedilmez.'
-          }
-          button={asking.state === 'sending' ? 'Gönderiliyor…' : asking.state === 'failed' ? 'Tekrar dene' : 'Bildir'}
-          onPress={asking.state === 'sending' ? undefined : () => report(asking.i)}
-          onClose={() => setAsking(null)}
-        />
-      )}
+      {asking && <DoubtSheet state={asking.state} onNotSaid={() => remove(asking.mistake)} onWrong={() => report(asking.mistake)} onClose={() => setAsking(null)} />}
     </Screen>
+  );
+}
+
+/** Kullanıcı hataya katılmıyor: ya yanlış duyulmuştur ya da düzeltme yanlıştır. */
+function DoubtSheet({ state, onNotSaid, onWrong, onClose }: { state: 'ask' | 'sending' | 'failed'; onNotSaid: () => void; onWrong: () => void; onClose: () => void }) {
+  if (state !== 'ask') {
+    return (
+      <NoticeSheet
+        title={state === 'failed' ? 'Gönderilemedi' : 'Bildiriyorum'}
+        text={state === 'failed' ? 'İnternetini kontrol edip tekrar dene.' : 'Bir saniye…'}
+        button={state === 'failed' ? 'Tekrar dene' : 'Gönderiliyor…'}
+        onPress={state === 'failed' ? onWrong : undefined}
+        onClose={onClose}
+      />
+    );
+  }
+  const choice = (title: string, text: string, bg: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={S({ borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14, gap: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: bg })}
+    >
+      <View style={{ flex: 1 }}>
+        <T size={17} w={600}>{title}</T>
+        <T size={14}>{text}</T>
+      </View>
+      <Icon name="next" size={20} />
+    </Pressable>
+  );
+  return (
+    <BottomSheet onClose={onClose}>
+      <Title size={24}>Sorun ne?</Title>
+      <Gap h={16} />
+      <View style={S({ gap: 10 })}>
+        {choice('Böyle demedim', 'Seni yanlış duymuşum. Bu hatayı silerim, ilerlemene de yazılmaz.', C.skyBg, onNotSaid)}
+        {choice('Düzeltme yanlış', 'Cümle, düzeltmesi, konun ve seviyen ekibimize gider. Kim olduğun kaydedilmez.', C.peachBg, onWrong)}
+      </View>
+      <Gap h={10} />
+      <LinkBtn label="Vazgeç" c={C.muted} onPress={onClose} />
+    </BottomSheet>
   );
 }
 
@@ -141,7 +185,7 @@ function MistakeCard({ e, width, flagged, onFlag }: { e: Mistake; width: number;
       </ScrollView>
       <Pressable accessibilityRole="button" disabled={flagged} onPress={onFlag} hitSlop={10} style={S({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 })}>
         <Icon name={flagged ? 'check' : 'flag'} size={16} stroke={2} c={C.muted} />
-        <T size={13} c={C.muted}>{flagged ? 'Bildirdin, teşekkürler!' : 'Bu düzeltme yanlışsa bildir'}</T>
+        <T size={13} c={C.muted}>{flagged ? 'Bildirdin, teşekkürler!' : 'Bu doğru değil mi?'}</T>
       </Pressable>
     </View>
   );

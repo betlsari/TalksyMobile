@@ -1,6 +1,6 @@
 import { demoHistory, samples } from '../engine';
 import { levelFor, questions } from '../levelTest';
-import { countErrors, countFillers, errorLabel, highlight } from '../models';
+import { countErrors, countFillers, errorLabel, highlight, withoutMistake } from '../models';
 import { topics } from '../topics';
 import { averageScore, dayLabel, streak, totalMinutes, week } from '../stats';
 
@@ -12,6 +12,15 @@ test('Vurgulanacak kısım', () => {
   expect(highlight('We listened to music all day', 'We listened music all day')).toEqual(['We listened ', 'to', ' music all day']);
   expect(highlight('Same text', 'Same text')).toEqual(['Same text', '', '']);
   expect(highlight('go', 'went')).toEqual(['', 'go', '']);
+});
+
+test('Söylenmeyen hata konuşmadan ve sayımdan çıkar', () => {
+  const [s] = demoHistory(new Date());
+  const [first, ...rest] = s.feedback.errors;
+  const next = withoutMistake(s, first);
+  expect(next.feedback.errors).toEqual(rest);
+  expect(s.feedback.errors).toHaveLength(rest.length + 1);
+  expect(countErrors([next]).reduce((n, e) => n + e.n, 0)).toBe(rest.length);
 });
 
 test('Seviye testi', () => {

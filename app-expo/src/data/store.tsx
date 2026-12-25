@@ -37,6 +37,8 @@ type Store = Saved & {
   setLevel: (l: Level) => void;
   /** En yeni konuşma başa eklenir. */
   add: (s: Session) => void;
+  /** Aynı tarihli konuşmanın yerine geçer. */
+  update: (s: Session) => void;
   clearHistory: () => void;
   setConsent: (given: boolean) => void;
 };
@@ -62,6 +64,11 @@ export function StoreProvider({ engine, initial, now = realNow, children }: Prop
       },
       add(s) {
         const next = [s, ...sessions];
+        setSessions(next);
+        save('sessions', JSON.stringify(next));
+      },
+      update(s) {
+        const next = sessions.map((old) => (old.date === s.date ? s : old));
         setSessions(next);
         save('sessions', JSON.stringify(next));
       },

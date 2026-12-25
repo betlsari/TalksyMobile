@@ -18,8 +18,7 @@ NASIL ÇALIŞIR?
 1. Çarkı çevir, seviyene uygun bir konu çıksın.
 2. 1, 2, 3 ya da 5 dakika seç. Başlamadan önce 20 saniye düşün.
 3. İngilizce konuş. Karşında seni bekleyen ya da sözünü kesen kimse yok.
-4. Yazıya çevrilen konuşmana bak, yanlış duyulan kelimeleri düzelt.
-5. Geri bildirimini al.
+4. Geri bildirimini al. Yanlış duyulan bir yer varsa tek dokunuşla sil.
 
 GERİ BİLDİRİMİNDE NELER VAR?
 • Hataların tek tek: ne dedin, doğrusu ne, neden
@@ -69,7 +68,7 @@ Google Play'deki uzun açıklamanın aynısı.
 
 ### İnceleme ekibine not (en çok 4000)
 The app is in Turkish and helps Turkish speakers practise spoken English. No account or login is needed.
-How to test: choose a level and tap "Devam et", tap the wheel, tap "Süreyi seç", then "Hazırlan". Accept the data consent sheet ("Kabul ediyorum") and allow the microphone. Tap "Hazırım, başlat", speak English for at least 5 seconds, then tap "Konuşmayı bitir". Check the transcript and tap "Değerlendir" to see the feedback.
+How to test: choose a level and tap "Devam et", tap the wheel, tap "Süreyi seç", then "Hazırlan". Accept the data consent sheet ("Kabul ediyorum") and allow the microphone. Tap "Hazırım, başlat", speak English for at least 5 seconds, then tap "Konuşmayı bitir". The feedback opens by itself after a few seconds.
 Consent: before the first recording the app explains what is sent (voice, transcript, topic, level, duration), to whom and why. Nothing is sent without consent. It can be withdrawn in Settings (the icon at the top right of the wheel screen).
 Each device has a small daily limit of practice sessions.
 
