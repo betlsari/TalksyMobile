@@ -4,7 +4,7 @@ import { Animated, Pressable, ScrollView, View, type NativeScrollEvent, type Nat
 import { countFillers, errorLabel, highlight, praise, summary, wordsPerMinute, type Mistake } from '../data/models';
 import { useStore } from '../data/store';
 import { goHome, type Props } from '../nav';
-import { Btn, Dot, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Spacer, type IconName } from '../ui/common';
+import { Btn, Dot, Gap, Icon, LinkBtn, native, NavBtn, Ring, Screen, Sheet, Spacer, Tabs, type IconName } from '../ui/common';
 import { NoticeSheet } from '../ui/notice';
 import { m, px, S, shadow } from '../ui/scale';
 import { MarkedSentence, T, Title } from '../ui/text';
@@ -188,7 +188,7 @@ export function ResultScreen({ navigation, route }: Props<'Result'>) {
           <T size={15} c={C.white}>{summary(session)}</T>
         </View>
       </View>
-      <Sheet top={232} bottom={33}>
+      <Sheet top={232} bottom={108}>
         <View style={{ flexDirection: 'row' }}>
           <Stat n={wordsPerMinute(session)} label="kelime/dakika" />
           <Stat n={countFillers(session.text)} label="dolgu sözcük" />
@@ -205,6 +205,7 @@ export function ResultScreen({ navigation, route }: Props<'Result'>) {
         <Gap h={8} />
         <Btn label="Yeni konu çevir" kind="ink" onPress={() => goHome(navigation)} />
       </Sheet>
+      <Tabs onTab={(tab) => goHome(navigation, tab)} />
       {list && <ListSheet name={list} feedback={f} onClose={() => setList(null)} />}
     </Screen>
   );

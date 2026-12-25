@@ -192,8 +192,8 @@ const tabItems = [
   ['İlerleme', 'bars'],
 ] as const;
 
-/** Alt menü. */
-export function Tabs({ active, onTab }: { active: number; onTab: (i: number) => void }) {
+/** Alt menü. active verilmezse hiçbir sekme seçili görünmez. */
+export function Tabs({ active, onTab }: { active?: number; onTab: (i: number) => void }) {
   return (
     <View
       style={[
