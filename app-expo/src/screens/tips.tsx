@@ -12,9 +12,11 @@ export function TipsScreen({ navigation, route }: Props<'Tips'>) {
   const { topic, feedback } = route.params.session;
   return (
     <Screen color={C.white}>
-      <ScrollView contentContainerStyle={S({ paddingTop: 52 + m.top, paddingHorizontal: 20, paddingBottom: 40 + m.bottom })}>
+      {/* Geri tuşu kaydırınca da yerinde kalır. */}
+      <View style={S({ paddingTop: 52 + m.top, paddingHorizontal: 20, paddingBottom: 10 })}>
         <NavBtn bg={C.tint} onPress={() => navigation.goBack()} />
-        <Gap h={16} />
+      </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={S({ paddingTop: 6, paddingHorizontal: 20, paddingBottom: 40 + m.bottom })}>
         <Title size={28} width={m.W - 40}>Öneriler ve kelimeler</Title>
         <Gap h={4} />
         <T size={15} c={C.muted}>{topic}</T>

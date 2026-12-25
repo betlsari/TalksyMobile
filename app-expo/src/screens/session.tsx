@@ -19,14 +19,14 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
   const { errors, score } = session.feedback;
   return (
     <Screen color={C.tint}>
-      <ScrollView contentContainerStyle={S({ paddingTop: 52 + m.top, paddingHorizontal: 20, paddingBottom: 24 })}>
-        <View style={S({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })}>
-          <NavBtn bg={C.white} onPress={() => navigation.goBack()} />
-          <Ring size={56} value={score / 10} stroke={7} track={C.line} colors={score < 7 ? [C.amber, C.rose] : [C.blueSoft, C.blue]}>
-            <T size={20} w={700}>{score}</T>
-          </Ring>
-        </View>
-        <Gap h={16} />
+      {/* Geri tuşu ve puan kaydırınca da yerinde kalır. */}
+      <View style={S({ paddingTop: 52 + m.top, paddingHorizontal: 20, paddingBottom: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })}>
+        <NavBtn bg={C.white} onPress={() => navigation.goBack()} />
+        <Ring size={56} value={score / 10} stroke={7} track={C.line} colors={score < 7 ? [C.amber, C.rose] : [C.blueSoft, C.blue]}>
+          <T size={20} w={700}>{score}</T>
+        </Ring>
+      </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={S({ paddingTop: 6, paddingHorizontal: 20, paddingBottom: 24 })}>
         <Title size={28} width={m.W - 40}>{session.topic}</Title>
         <Gap h={4} />
         <T size={15} c={C.muted}>{`${dayLabel(session.date, now())}, ${session.level}, ${minutesOf(session.duration_sec)} dakika`}</T>
