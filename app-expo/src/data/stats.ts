@@ -50,9 +50,5 @@ export function monthDays(sessions: Session[], month: Date) {
   return { lead: (new Date(y, mo, 1).getDay() + 6) % 7, days };
 }
 
-/** İlk konuşmanın olduğu aya kaç ay geri gidilebilir? */
-export const monthsBetween = (sessions: Session[], now: Date) =>
-  sessions.reduce((n, s) => {
-    const d = new Date(s.date);
-    return Math.max(n, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
-  }, 0);
+/** from ayından to ayına kaç ay var? */
+export const monthsBetween = (from: Date, to: Date) => (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();

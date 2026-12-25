@@ -64,6 +64,6 @@ test('Takvim ayları', () => {
   expect(talked(new Date(2026, 0, 1))).toEqual([29, 30, 31]);
   expect([monthDays(s, new Date(2026, 1, 1)).lead, monthDays(s, new Date(2026, 1, 1)).days.length]).toEqual([6, 28]);
   expect(monthDays([], new Date(2028, 1, 1)).days).toHaveLength(29);
-  expect([monthsBetween(s, now), monthsBetween(s, new Date(2027, 0, 5)), monthsBetween([], now)]).toEqual([1, 12, 0]);
+  expect([monthsBetween(new Date(2026, 0, 31), now), monthsBetween(now, new Date(2027, 0, 5)), monthsBetween(now, now)]).toEqual([1, 11, 0]);
   expect(dayLabel(s[4].date, new Date(2027, 0, 5))).toBe('29 Ocak 2026');
 });

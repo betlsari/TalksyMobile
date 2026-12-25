@@ -41,6 +41,6 @@ const shots: Record<string, Shot> = {
 export function findPreview(search: string) {
   const shot = shots[new URLSearchParams(search).get('ekran') ?? ''];
   if (!shot) return null;
-  const saved: Saved = { level: 'B1', sessions: shot.name === 'Calendar' ? [...sessions, ...older] : sessions, consent: true };
+  const saved: Saved = { level: 'B1', sessions: shot.name === 'Calendar' ? [...sessions, ...older] : sessions, consent: true, started: new Date(2026, 6, 20, 12).toISOString() };
   return { shot, saved, now: () => now };
 }

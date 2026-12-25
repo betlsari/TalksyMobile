@@ -18,3 +18,15 @@ test('Silinen geçmiş yerine örnek kayıtlar gelmez', async () => {
   await AsyncStorage.setItem('sessions', '[]');
   expect((await loadSaved(true)).sessions).toEqual([]);
 });
+
+test('Başlangıç günü bir kez yazılır; eski kullanıcıda ilk konuşmanın günüdür', async () => {
+  await AsyncStorage.clear();
+  const first = (await loadSaved(false)).started;
+  expect(first.slice(0, 10)).toBe(new Date().toISOString().slice(0, 10));
+  await AsyncStorage.setItem('sessions', JSON.stringify([{ date: '2026-02-03T10:00:00.000Z' }]));
+  expect((await loadSaved(false)).started).toBe(first);
+  await AsyncStorage.removeItem('started');
+  expect((await loadSaved(false)).started).toBe('2026-02-03T10:00:00.000Z');
+  await AsyncStorage.setItem('sessions', '[]');
+  expect((await loadSaved(false)).started).toBe('2026-02-03T10:00:00.000Z');
+});

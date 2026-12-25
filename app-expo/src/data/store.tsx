@@ -11,25 +11,35 @@ export type Saved = {
   sessions: Session[];
   /** Sesin sunucuya ve yapay zekâ servisine gönderilmesine onay verdi mi? */
   consent: boolean;
+  /** Uygulamanın ilk açıldığı gün; takvim bu günden başlar. Geçmiş silinse de değişmez. */
+  started: string;
 };
+
+const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch((e) => console.warn('Kaydedilemedi', e));
 
 /** demo: örnek motorla geçmiş ve ilerleme ekranları boş görünmesin. */
 export async function loadSaved(demo: boolean): Promise<Saved> {
   let level: Level | null = null;
   let sessions: Session[] | null = null;
   let consent = false;
+  let started: string | null = null;
   try {
     const code = await AsyncStorage.getItem('level');
     level = levels.find((l) => l === code) ?? null;
     sessions = JSON.parse((await AsyncStorage.getItem('sessions')) ?? 'null');
     consent = (await AsyncStorage.getItem('consent')) === consentKey;
+    started = await AsyncStorage.getItem('started');
   } catch (e) {
     console.warn('Kayıtlar okunamadı', e);
   }
-  return { level, consent, sessions: sessions ?? (demo ? demoHistory(new Date()) : []) };
+  const talks = sessions ?? (demo ? demoHistory(new Date()) : []);
+  if (!started) {
+    // Bu bilgi tutulmadan önce konuşmuş olabilir: en eski konuşma daha önceyse o gün sayılır.
+    started = talks.reduce((first, s) => (s.date < first ? s.date : first), new Date().toISOString());
+    save('started', started);
+  }
+  return { level, consent, started, sessions: talks };
 }
-
-const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch((e) => console.warn('Kaydedilemedi', e));
 
 type Store = Saved & {
   engine: SpeechEngine;
@@ -55,6 +65,7 @@ export function StoreProvider({ engine, initial, now = realNow, children }: Prop
     () => ({
       engine,
       now,
+      started: initial.started,
       level,
       sessions,
       consent,
@@ -81,7 +92,7 @@ export function StoreProvider({ engine, initial, now = realNow, children }: Prop
         save('consent', given ? consentKey : '');
       },
     }),
-    [engine, now, level, sessions, consent],
+    [engine, now, initial.started, level, sessions, consent],
   );
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

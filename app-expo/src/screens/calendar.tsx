@@ -10,19 +10,25 @@ import { T, Title } from '../ui/text';
 import { C } from '../ui/theme';
 import { dayNames, HistoryRow } from './home';
 
-/** Konuşulan günlerin aylık takvimi. Güne dokununca yalnızca o günün konuşmaları listelenir. */
+/** İleriye en çok kaç ay gidilebilir? */
+const AHEAD = 12;
+
+/** Uygulamaya başlanan günden ileriye, konuşulan günlerin aylık takvimi. Güne dokununca yalnızca o günün konuşmaları listelenir. */
 export function CalendarScreen({ navigation }: Props<'Calendar'>) {
-  const { sessions, now } = useStore();
+  const { sessions, started, now } = useStore();
   const today = now();
-  const [back, setBack] = useState(0);
+  const start = new Date(started);
+  // 0: bu ay, eksi: önceki aylar, artı: sonraki aylar.
+  const [shown, setShown] = useState(0);
   const [day, setDay] = useState<number | null>(null);
 
-  const month = new Date(today.getFullYear(), today.getMonth() - back, 1);
+  const month = new Date(today.getFullYear(), today.getMonth() + shown, 1);
   const { lead, days } = monthDays(sessions, month);
   const talked = days.filter((d) => d.length);
   const list = day ? days[day - 1] : [...talked].reverse().flat();
+  const first = !monthsBetween(start, month);
   const go = (n: number) => {
-    setBack(back + n);
+    setShown(shown + n);
     setDay(null);
   };
   const arrow = (icon: 'back' | 'next', label: string, on: boolean, n: number) => (
@@ -47,12 +53,12 @@ export function CalendarScreen({ navigation }: Props<'Calendar'>) {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={S({ paddingTop: 6, paddingHorizontal: 20, paddingBottom: 40 + m.bottom })}>
         <View style={S({ borderRadius: 28, padding: 14, backgroundColor: C.white })}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            {arrow('back', 'Önceki ay', back < monthsBetween(sessions, today), 1)}
+            {arrow('back', 'Önceki ay', shown > -monthsBetween(start, today), -1)}
             <View style={{ alignItems: 'center' }}>
               <T size={19} w={600}>{`${monthName(month)} ${month.getFullYear()}`}</T>
-              <T size={14} c={C.muted}>{talked.length ? `${talked.length} gün, ${totalMinutes(talked.flat())} dakika` : 'Konuşma yok'}</T>
+              <T size={14} c={C.muted}>{talked.length ? `${talked.length} gün, ${totalMinutes(talked.flat())} dakika` : shown > 0 ? 'Henüz gelmedi' : 'Konuşma yok'}</T>
             </View>
-            {arrow('next', 'Sonraki ay', back > 0, -1)}
+            {arrow('next', 'Sonraki ay', shown < AHEAD, 1)}
           </View>
           <Gap h={12} />
           <View style={{ flexDirection: 'row' }}>
@@ -67,8 +73,9 @@ export function CalendarScreen({ navigation }: Props<'Calendar'>) {
             {Array.from({ length: lead }, (_, i) => <View key={`b${i}`} style={cell} />)}
             {days.map((talks, i) => {
               const n = i + 1;
-              const isToday = !back && n === today.getDate();
-              const future = !back && n > today.getDate();
+              const isToday = !shown && n === today.getDate();
+              // Başlamadan önceki ve henüz gelmemiş günler soluk durur.
+              const off = shown > 0 || (!shown && n > today.getDate()) || (first && n < start.getDate());
               const on = day === n;
               return (
                 <Pressable
@@ -92,12 +99,18 @@ export function CalendarScreen({ navigation }: Props<'Calendar'>) {
                       borderColor: C.blue,
                     })}
                   >
-                    <T size={16} w={talks.length || isToday ? 700 : 400} c={talks.length ? C.white : future ? '#A3A9C6' : C.ink}>{n}</T>
+                    <T size={16} w={talks.length || isToday ? 700 : 400} c={talks.length ? C.white : off ? '#A3A9C6' : C.ink}>{n}</T>
                   </View>
                 </Pressable>
               );
             })}
           </View>
+          {first && (
+            <>
+              <Gap h={8} />
+              <T size={14} c={C.muted} center>{`Başladığın gün: ${start.getDate()} ${monthName(start)} ${start.getFullYear()}`}</T>
+            </>
+          )}
         </View>
 
         {list.length > 0 && (
