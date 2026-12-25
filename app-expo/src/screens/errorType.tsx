@@ -21,6 +21,7 @@ export function ErrorTypeScreen({ navigation, route }: Props<'ErrorType'>) {
   const { sessions, now } = useStore();
   const [count, setCount] = useState(PAGE);
   const mine = sessions.flatMap((s) => s.feedback.errors.filter((e) => e.type === type).map((e) => ({ s, e })));
+  const mistakes = mine.map(({ e }) => e);
   const change = trend(sessions, type);
   const rule = rules[type];
   return (
@@ -50,11 +51,6 @@ export function ErrorTypeScreen({ navigation, route }: Props<'ErrorType'>) {
         )}
 
         <Head>Senin cümlelerin</Head>
-        {quizable(mine.map(({ e }) => e)).length > 0 && (
-          <View style={S({ marginBottom: 18 })}>
-            <Btn label="Bu hatalardan quiz çöz" onPress={() => navigation.navigate('Quiz', { mistakes: mine.map(({ e }) => e) })} />
-          </View>
-        )}
         <View style={S({ gap: 12 })}>
           {mine.slice(0, count).map(({ s, e }, i) => (
             <Pressable
@@ -74,6 +70,11 @@ export function ErrorTypeScreen({ navigation, route }: Props<'ErrorType'>) {
         </View>
         {mine.length > count && <LinkBtn label="Daha fazla göster" onPress={() => setCount(count + PAGE)} />}
       </ScrollView>
+      {quizable(mistakes).length > 0 && (
+        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
+          <Btn label="Bu hatalardan quiz çöz" onPress={() => navigation.navigate('Quiz', { mistakes })} />
+        </View>
+      )}
     </Screen>
   );
 }

@@ -18,6 +18,8 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
   // Hata silindiyse güncel hâli gösterilir.
   const session = sessions.find((s) => s.date === route.params.session.date) ?? route.params.session;
   const { errors, score } = session.feedback;
+  const tips = listNames.some((name) => listCount(name, session.feedback));
+  const quiz = quizable(errors).length > 0;
   return (
     <Screen color={C.tint}>
       {/* Geri tuşu ve puan kaydırınca da yerinde kalır. */}
@@ -63,16 +65,20 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
             </View>
           ))}
         </View>
-        {quizable(errors).length > 0 && (
-          <>
-            <Gap h={18} />
-            <Btn label="Bu hatalardan quiz çöz" kind="ink" onPress={() => navigation.navigate('Quiz', { mistakes: errors })} />
-          </>
-        )}
       </ScrollView>
-      {listNames.some((name) => listCount(name, session.feedback)) && (
-        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
-          <Btn label="Öneriler ve kelimeler" onPress={() => navigation.navigate('Tips', { session })} />
+      {/* Hata sayısı ne olursa olsun düğmeler hep görünür. */}
+      {(tips || quiz) && (
+        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom, flexDirection: 'row', gap: 12 })}>
+          {tips && (
+            <View style={{ flex: 1 }}>
+              <Btn label={quiz ? 'Öneriler' : 'Öneriler ve kelimeler'} kind={quiz ? 'white' : 'blue'} onPress={() => navigation.navigate('Tips', { session })} />
+            </View>
+          )}
+          {quiz && (
+            <View style={{ flex: 1 }}>
+              <Btn label="Quiz çöz" onPress={() => navigation.navigate('Quiz', { mistakes: errors })} />
+            </View>
+          )}
         </View>
       )}
     </Screen>
