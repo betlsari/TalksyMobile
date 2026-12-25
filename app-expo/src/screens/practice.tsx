@@ -1,12 +1,15 @@
+import { requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Easing, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
 
 import { countWords, minutesOf, type Session } from '../data/models';
+import { check, loudness, speechOptions, type Problem } from '../data/recording';
+import { deleteRecording } from '../data/recordingFile';
 import { useStore } from '../data/store';
-import { feedbackRoute, type Props } from '../nav';
+import { feedbackRoute, goHome, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
-import { Bar, Btn, Gap, Gradient, NavBtn, Page, Ring, Screen, Sheet, Spacer } from '../ui/common';
+import { Bar, Btn, Gap, Gradient, LinkBtn, native, NavBtn, Page, Ring, Screen, Sheet, Spacer } from '../ui/common';
 import { m, px, S, shadow } from '../ui/scale';
 import { T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
@@ -16,6 +19,14 @@ import { useClock } from '../ui/useClock';
 export function DurationScreen({ navigation, route }: Props<'Duration'>) {
   const { topic } = route.params;
   const [minutes, setMinutes] = useState(1);
+  /** İzin verilmedi. again: telefon yeniden sorabilir; değilse ayarlardan açılır. */
+  const [denied, setDenied] = useState<{ again: boolean } | null>(null);
+  // Hazırlık süresi izin penceresiyle bölünmesin diye mikrofon izni burada istenir.
+  async function next() {
+    const { granted, canAskAgain } = await requestRecordingPermissionsAsync();
+    setDenied(granted ? null : { again: canAskAgain || !native });
+    if (granted) navigation.navigate('Prepare', { topic, minutes });
+  }
   return (
     <Screen>
       <Page top={52}>
@@ -36,9 +47,41 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
         <Spacer />
         <T size={14} c={C.muted} center>Başlamadan önce 20 saniye hazırlanırsın.</T>
         <Gap h={14} />
-        <Btn label="Hazırlan" onPress={() => navigation.navigate('Prepare', { topic, minutes })} />
+        <Btn label="Hazırlan" onPress={next} />
       </Page>
+      {denied && (
+        <MicSheet
+          again={denied.again}
+          onClose={() => setDenied(null)}
+          onFix={() => {
+            if (denied.again) return next();
+            setDenied(null);
+            Linking.openSettings();
+          }}
+        />
+      )}
     </Screen>
+  );
+}
+
+function MicSheet({ again, onFix, onClose }: { again: boolean; onFix: () => void; onClose: () => void }) {
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <Pressable accessibilityLabel="Kapat" onPress={onClose} style={{ flex: 1 }} />
+        <Sheet>
+          <Title size={24}>Seni duymam gerekiyor</Title>
+          <Gap h={8} />
+          <T size={16} c={C.muted}>
+            {again ? 'Konuşmanı değerlendirebilmem için mikrofon izni ver.' : 'Mikrofon izni kapalı. Telefonunun ayarlarından Talksy için mikrofonu aç.'}
+          </T>
+          <Gap h={22} />
+          <Btn label={again ? 'İzin ver' : 'Ayarları aç'} onPress={onFix} />
+          <Gap h={8} />
+          <LinkBtn label="Vazgeç" c={C.muted} onPress={onClose} />
+        </Sheet>
+      </View>
+    </Modal>
   );
 }
 
@@ -104,20 +147,139 @@ export function PrepareScreen({ navigation, route }: Props<'Prepare'>) {
 
 const waves = [16, 30, 48, 28, 62, 84, 44, 70, 100, 56, 80, 38, 60, 92, 48, 28, 66, 42, 24, 36, 16];
 
-/** 6. Kayıt. Mikrofon henüz bağlı değil; süre ve ses dalgası gösterimdir. */
-export function RecordScreen({ navigation, route }: Props<'Record'>) {
+/** 6. Kayıt. frozen yalnızca önizlemede verilir; o zaman mikrofon açılmaz. */
+export function RecordScreen(props: Props<'Record'>) {
+  const { topic, minutes, frozen } = props.route.params;
+  if (frozen === undefined) return <LiveRecord {...props} />;
+  return <RecordView topic={topic} total={minutes * 60} elapsed={minutes * 60 - frozen} status="Seni dinliyorum" />;
+}
+
+const problems: Record<Problem, [title: string, text: string]> = {
+  failed: ['Mikrofon açılamadı', 'Başka bir uygulama mikrofonu kullanıyor olabilir. Kapatıp tekrar dene.'],
+  short: ['Çok kısa oldu', 'Seni değerlendirebilmem için en az birkaç cümle konuş.'],
+  silent: ['Seni duyamadım', 'Mikrofonun açık olduğundan emin ol, telefona biraz daha yakın konuş.'],
+};
+
+function LiveRecord({ navigation, route }: Props<'Record'>) {
   useKeepAwake();
-  const { topic, minutes, frozen } = route.params;
+  const { topic, minutes } = route.params;
   const total = minutes * 60;
-  const finish = (spoken: number) => navigation.replace('Evaluating', { topic, seconds: Math.max(1, Math.round(spoken)) });
-  const elapsed = useClock(total, () => finish(total), frozen);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [started, setStarted] = useState(false);
+  const ended = useRef(false);
+  const peak = useRef<number | null>(null);
+  const recorder = useAudioRecorder(speechOptions, (s) => {
+    if (!s.hasError) return;
+    ended.current = true;
+    setProblem('failed');
+  });
+  // Süre kaydedilen sestir: uygulama arka plandayken kayıt da sayaç da durur, dönünce sürer.
+  const { metering, durationMillis, isRecording } = useAudioRecorderState(recorder, 80);
+
+  useEffect(() => {
+    let alive = true;
+    let file: string | null = null;
+    async function start() {
+      try {
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true, interruptionMode: 'doNotMix' });
+        await recorder.prepareToRecordAsync();
+        if (!alive) return;
+        file = recorder.uri;
+        recorder.record();
+        setStarted(true);
+      } catch (e) {
+        if (!alive) return;
+        console.warn('Kayıt başlamadı', e);
+        ended.current = true;
+        setProblem('failed');
+      }
+    }
+    start();
+    return () => {
+      alive = false;
+      if (ended.current) return;
+      // Kayıt bitmeden ekrandan çıkıldı: mikrofonu kapat, yarım dosyayı sil.
+      ended.current = true;
+      if (!native) recorder.stop().catch(() => {}); // Telefonda kayıt, ekranla birlikte kendisi kapanır.
+      setAudioModeAsync({ allowsRecording: false }).catch(() => {});
+      deleteRecording(file);
+    };
+  }, [recorder]);
+
+  useEffect(() => {
+    if (metering !== undefined && isRecording) peak.current = Math.max(peak.current ?? -160, metering);
+  }, [metering, isRecording]);
+
+  async function finish() {
+    if (ended.current) return;
+    ended.current = true;
+    const seconds = Math.min(total, recorder.getStatus().durationMillis / 1000);
+    try {
+      await recorder.stop();
+      await setAudioModeAsync({ allowsRecording: false });
+    } catch (e) {
+      console.warn('Kayıt kapatılamadı', e);
+      return setProblem('failed');
+    }
+    const audio = recorder.uri;
+    const bad = audio ? check(seconds, peak.current) : 'failed';
+    if (__DEV__) console.log(`Kayıt: ${seconds.toFixed(1)} sn, en yüksek ses ${peak.current?.toFixed(0)} dB, ${audio}`);
+    if (bad) {
+      deleteRecording(audio);
+      return setProblem(bad);
+    }
+    navigation.replace('Evaluating', { topic, seconds: Math.round(seconds), audio });
+  }
+
+  const full = started && durationMillis >= total * 1000;
+  const latest = useRef(finish);
+  useEffect(() => {
+    latest.current = finish;
+  });
+  useEffect(() => {
+    if (full) latest.current();
+  }, [full]);
+
+  if (problem) {
+    const [title, text] = problems[problem];
+    return (
+      <Screen gradient={G.night} light>
+        <Page top={62}>
+          <Spacer />
+          <View style={S({ alignItems: 'center', gap: 14 })}>
+            <Buddy size={122} mood="think" />
+            <Title size={30} c={C.white} center>{title}</Title>
+            <T size={16} c={C.white} center>{text}</T>
+          </View>
+          <Spacer />
+          <Btn label="Tekrar dene" kind="pink" onPress={() => navigation.replace('Record', { topic, minutes })} />
+          <Gap h={10} />
+          <LinkBtn label="Çarka dön" c={C.white} onPress={() => goHome(navigation)} />
+        </Page>
+      </Screen>
+    );
+  }
+  return (
+    <RecordView
+      topic={topic}
+      total={total}
+      elapsed={Math.min(total, durationMillis / 1000)}
+      level={isRecording ? loudness(metering) : 0}
+      status={!started ? 'Mikrofon açılıyor' : isRecording ? 'Seni dinliyorum' : 'Kayıt durakladı'}
+      onFinish={started ? finish : undefined}
+    />
+  );
+}
+
+/** level: sesin 0-1 arası yüksekliği; verilmezse dalga tasarımdaki hâliyle durur. */
+function RecordView({ topic, total, elapsed, level, status, onFinish }: { topic: string; total: number; elapsed: number; level?: number; status: string; onFinish?: () => void }) {
   const left = Math.ceil(total - elapsed);
   return (
     <Screen gradient={G.night} light>
       <Page top={62}>
         <View style={S({ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 14, backgroundColor: '#2A3287' })}>
           <View style={S({ width: 10, height: 10, borderRadius: 5, backgroundColor: C.rose })} />
-          <T size={15} w={500} c={C.white}>Seni dinliyorum</T>
+          <T size={15} w={500} c={C.white}>{status}</T>
         </View>
         <Gap h={18} />
         <Title size={25} c={C.white} center>{topic}</Title>
@@ -138,12 +300,12 @@ export function RecordScreen({ navigation, route }: Props<'Record'>) {
         <Gap h={46} />
         <View style={S({ height: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 })}>
           {waves.map((h, i) => {
-            const k = frozen === undefined ? 0.62 + 0.38 * Math.sin(elapsed * 5.5 + i * 1.7) * Math.sin(elapsed * 2.3 + i * 0.6) : 1;
+            const k = level === undefined ? 1 : level * (0.8 + 0.2 * Math.sin(elapsed * 9 + i * 1.7));
             return <Gradient key={i} g={G.warm} style={S({ width: 8, height: Math.max(10, h * k), borderRadius: 4 })} />;
           })}
         </View>
         <Spacer />
-        <Btn label="Konuşmayı bitir" kind="pink" onPress={() => finish(elapsed)} />
+        <Btn label="Konuşmayı bitir" kind="pink" onPress={onFinish} />
       </Page>
     </Screen>
   );
@@ -152,7 +314,7 @@ export function RecordScreen({ navigation, route }: Props<'Record'>) {
 /** 7. Değerlendirme hazırlanıyor: konuşma metni salt okunur gösterilir. */
 export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
   useKeepAwake();
-  const { topic, seconds } = route.params;
+  const { topic, seconds, audio } = route.params;
   const store = useStore();
   const latest = useRef(store);
   useEffect(() => {
@@ -169,6 +331,9 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
     return () => bar.removeListener(id);
   }, [bar]);
 
+  // Tekrar denemek için gerekir; ekrandan çıkınca silinir.
+  useEffect(() => () => deleteRecording(audio), [audio]);
+
   useEffect(() => {
     let alive = true;
     const { engine } = latest.current;
@@ -178,7 +343,7 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
       bar.setValue(0);
       Animated.timing(bar, { toValue: 0.95, duration: 20000, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
       try {
-        const said = await engine.transcribe({ topic, seconds });
+        const said = await engine.transcribe({ audio, topic, seconds });
         if (!alive) return;
         setSpeech(said);
         const feedback = await engine.evaluate({ text: said.text, level, topic, seconds: said.seconds });
@@ -200,7 +365,7 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
     return () => {
       alive = false;
     };
-  }, [attempt, bar, navigation, seconds, topic]);
+  }, [attempt, audio, bar, navigation, seconds, topic]);
 
   return (
     <Screen gradient={G.night} light>

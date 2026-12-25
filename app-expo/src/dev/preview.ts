@@ -21,7 +21,7 @@ const shots: Record<string, Shot> = {
   Sure: { name: 'Duration', params: { topic } },
   Hazirlik: { name: 'Prepare', params: { topic, minutes: 1, frozen: 14 } },
   Kayit: { name: 'Record', params: { topic, minutes: 1, frozen: 38 } },
-  Degerlendirme: { name: 'Evaluating', params: { topic, seconds: 60 } },
+  Degerlendirme: { name: 'Evaluating', params: { topic, seconds: 60, audio: null } },
   Hata1: { name: 'Mistakes', params: { session } },
   HataGecis: { name: 'Mistakes', params: { session, start: 202 / 354 } },
   Hata4: { name: 'Mistakes', params: { session, start: 3 } },

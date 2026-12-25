@@ -12,7 +12,8 @@ export type Routes = {
   Duration: { topic: string };
   Prepare: { topic: string; minutes: number; frozen?: number };
   Record: { topic: string; minutes: number; frozen?: number };
-  Evaluating: { topic: string; seconds: number };
+  /** audio: ses dosyasının adresi; yalnızca önizlemede null. */
+  Evaluating: { topic: string; seconds: number; audio: string | null };
   Mistakes: { session: Session; start?: number };
   Result: { session: Session };
 };

@@ -8,8 +8,8 @@ import raw from './samples.json';
  * çalışsa aynı arayüzü uygular; App.tsx'teki motor satırı değişir, ekranlar değişmez.
  */
 export interface SpeechEngine {
-  /** Konuşmanın yazıya çevrilmiş hâli. */
-  transcribe(a: { topic: string; seconds: number }): Promise<{ text: string; seconds: number }>;
+  /** Konuşmanın yazıya çevrilmiş hâli. audio: telefondaki ses dosyası (m4a), iş bitince silinir. */
+  transcribe(a: { audio: string | null; topic: string; seconds: number }): Promise<{ text: string; seconds: number }>;
   /** Sözleşmedeki geri bildirim. Ekran bu sürede metni gösterir. */
   evaluate(a: { text: string; level: Level; topic: string; seconds: number }): Promise<SpeechFeedback>;
 }
@@ -18,7 +18,7 @@ type Sample = Omit<Session, 'level' | 'date'>;
 export const samples = raw as Sample[];
 const find = (topic: string) => samples.find((s) => s.topic === topic) ?? samples[0];
 
-/** Ses kaydetmez, dinlemez: her konu için önceden yazılmış bir örnek döndürür. */
+/** Ses kaydını dinlemez: her konu için önceden yazılmış bir örnek döndürür. */
 export const sampleEngine = (delay = 8000): SpeechEngine => ({
   async transcribe({ topic }) {
     const s = find(topic);

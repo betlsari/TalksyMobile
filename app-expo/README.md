@@ -31,7 +31,8 @@ Telefonda çalışacaksa Expo Go yetmeyebilir, kendi geliştirme sürümümüzü
 
 ## Henüz gerçek olmayanlar
 
-- Mikrofon bağlı değil. Konuşma metni ve geri bildirim önceden yazılmış örneklerdir.
+- Ses gerçekten kaydedilir ama henüz dinlenmez: konuşma metni ve geri bildirim önceden yazılmış örneklerdir.
+- Kayıt (`m4a`, tek kanal, 16 kHz) `transcribe` işlevine `audio` adresiyle gelir ve değerlendirme ekranından çıkınca silinir.
 - Geçmiş ilk açılışta örnek kayıtlarla dolar.
 - Seviye testi soruları taslaktır, bir İngilizce öğretmeni kontrol etmeli.
 - "Daha doğal söyle", "Yeni kelimeler" ve "Şunlara çalış" listelerinin tasarımı çizilmedi, görünümleri geçicidir.

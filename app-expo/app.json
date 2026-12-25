@@ -18,13 +18,25 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.talksy.talksy"
+      "package": "com.talksy.talksy",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Talksy, İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonunu kullanır.",
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "backgroundColor": "#2448F5"
   }
