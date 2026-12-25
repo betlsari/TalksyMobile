@@ -1,4 +1,4 @@
-/** Onaylanan tasarımın renkleri (app/mockups). */
+/** Onaylanan tasarımın renkleri (mockups/). */
 export const C = {
   ink: '#151A45',
   muted: '#5A6087',
