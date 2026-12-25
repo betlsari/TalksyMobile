@@ -12,7 +12,7 @@ export const levelTexts: Record<Level, { claim: string; praise: string }> = {
 
 /** Hata türünün ekranda görünen adı ve sonuç cümlesindeki hâli. */
 const errorLabels: Record<string, [string, string]> = {
-  tense: ['Geçmiş zaman', 'Geçmiş zamana'],
+  tense: ['Fiil zamanı', 'Fiil zamanlarına'],
   subject_verb_agreement: ['Özne-fiil uyumu', 'Özne-fiil uyumuna'],
   article: ['Artikel', 'Artikellere'],
   preposition: ['Edat', 'Edatlara'],

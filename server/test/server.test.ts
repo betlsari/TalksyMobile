@@ -1,9 +1,12 @@
+import { applyD1Migrations, type D1Migration } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 
 import sampleFeedback from '../../eval/schema/ornek_cikti.json';
 import type { Engine } from '../src/engines';
 import { dayOf, handle, ipKey } from '../src/index';
+
+beforeAll(() => applyD1Migrations(env.DB, (env as unknown as { MIGRATIONS: D1Migration[] }).MIGRATIONS));
 
 const good: Engine = { transcribe: async () => ' I go home. ', evaluate: async () => sampleFeedback };
 const ask = { text: 'I go home.', level: 'B1', topic: 'Describe your hometown', duration_sec: 40 };
@@ -61,6 +64,20 @@ test('Cihaz sınırı: eşzamanlı isteklerle de aşılmaz', async () => {
   expect(all.filter(([s]) => s === 429)).toHaveLength(9 - env.PER_DEVICE);
   expect(await speak({ device: device.toUpperCase() })).toEqual([429, { error: 'daily_limit' }]);
   expect((await evaluate(ask, { device }))[0]).toBe(200); // metin ayrı sayılır
+});
+
+test('Hata bildirimi kimlik olmadan saklanır, eskisi silinir', async () => {
+  const report = { level: 'B1', topic: 'My day', type: 'tense', original: 'I go', correction: 'I went', explanation: 'Geçmiş' };
+  await env.DB.prepare("INSERT INTO reports (day, engine, level, topic, type, original, correction, explanation) VALUES ('2020-01-01', '', '', '', '', 'eski', '', '')").run();
+  const device = crypto.randomUUID();
+  const send = (body: unknown) => call('report', JSON.stringify(body), { device });
+  expect(await send(report)).toEqual([200, { ok: true }]);
+  for (const bad of [null, {}, { ...report, original: '' }, { ...report, topic: 5 }, { ...report, original: 'a'.repeat(1001) }]) expect((await send(bad))[0]).toBe(400);
+  const { results } = await env.DB.prepare('SELECT * FROM reports').all();
+  expect(results).toEqual([{ id: expect.any(Number), day: dayOf(Date.now()), engine: env.ENGINE, ...report }]);
+  for (let i = 1; i < 20; i++) expect((await send(report))[0]).toBe(200);
+  expect(await send(report)).toEqual([429, { error: 'daily_limit' }]);
+  expect((await speak({ device }))[0]).toBe(200); // konuşma hakkını azaltmaz
 });
 
 test('Hak sorgusu hak harcamaz', async () => {

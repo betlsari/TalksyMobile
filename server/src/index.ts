@@ -11,6 +11,10 @@ const AUDIO_TYPES = ['audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/webm'];
 const MAX_AUDIO = 3_000_000;
 const MAX_JSON = 32_000;
 const MAX_TEXT = 8000;
+/** Bir cihazın günde gönderebileceği hata bildirimi. */
+const MAX_REPORTS = 20;
+/** Bildirimler bu kadar gün sonra silinir. */
+const KEEP_DAYS = 180;
 const TIMEOUT_MS = 60_000;
 
 const validator = new Validator(feedbackSchema as object, '2020-12');
@@ -45,15 +49,17 @@ async function read(request: Request, max: number): Promise<ArrayBuffer> {
   return new Blob(chunks).arrayBuffer();
 }
 
-async function readFeedbackRequest(request: Request): Promise<FeedbackRequest> {
+async function readJson(request: Request): Promise<Record<string, unknown>> {
   const raw = new TextDecoder().decode(await read(request, MAX_JSON));
-  let body: Record<string, unknown> | null;
   try {
-    body = JSON.parse(raw);
+    return JSON.parse(raw) ?? {};
   } catch {
     throw new Fail(400, 'bad_request');
   }
-  const { text, level, topic, duration_sec = null } = body ?? {};
+}
+
+async function readFeedbackRequest(request: Request): Promise<FeedbackRequest> {
+  const { text, level, topic, duration_sec = null } = await readJson(request);
   const valid =
     typeof text === 'string' && text.trim() && text.length <= MAX_TEXT &&
     typeof topic === 'string' && topic.trim() && topic.length <= 200 &&
@@ -63,11 +69,24 @@ async function readFeedbackRequest(request: Request): Promise<FeedbackRequest> {
   return { text: text as string, topic: topic as string, level: level as Level, duration_sec: duration_sec as number | null };
 }
 
-type Kind = 'transcribe' | 'evaluate';
+/** Kullanıcının yanlış bulduğu düzeltmeyi saklar. */
+async function saveReport(request: Request, env: Env, device: string) {
+  const body = await readJson(request);
+  const values = (['level', 'topic', 'type', 'original', 'correction', 'explanation'] as const).map((k) => body[k]);
+  if (!values.every((v) => typeof v === 'string' && v.trim() && v.length <= 1000)) throw new Fail(400, 'bad_request');
+  const now = Date.now();
+  refuse(await usageOf(env).take(dayOf(now), limitsOf('report', request, env, device)));
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO reports (day, engine, level, topic, type, original, correction, explanation) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(dayOf(now), env.ENGINE, ...values),
+    env.DB.prepare('DELETE FROM reports WHERE day < ?').bind(dayOf(now - KEEP_DAYS * 86_400_000)),
+  ]);
+}
+
+type Kind = 'transcribe' | 'evaluate' | 'report';
 const usageOf = (env: Env) => env.USAGE.get(env.USAGE.idFromName('all'));
 const deviceKey = (kind: Kind, device: string) => `${kind}:device:${device}`;
 const limitsOf = (kind: Kind, request: Request, env: Env, device: string) => [
-  { key: deviceKey(kind, device), max: env.PER_DEVICE },
+  { key: deviceKey(kind, device), max: kind === 'report' ? MAX_REPORTS : env.PER_DEVICE },
   { key: `${kind}:ip:${ipKey(request.headers.get('cf-connecting-ip') ?? '')}`, max: env.PER_IP },
   { key: `${kind}:total`, max: env.TOTAL },
 ];
@@ -94,7 +113,7 @@ async function metered<T>(kind: Kind, request: Request, env: Env, device: string
 
 async function route(request: Request, env: Env, engine: Engine): Promise<object> {
   const { pathname } = new URL(request.url);
-  if (!['/v1/quota', '/v1/transcribe', '/v1/evaluate'].includes(pathname)) throw new Fail(404, 'not_found');
+  if (!['/v1/quota', '/v1/transcribe', '/v1/evaluate', '/v1/report'].includes(pathname)) throw new Fail(404, 'not_found');
   if (request.method !== (pathname === '/v1/quota' ? 'GET' : 'POST')) throw new Fail(405, 'bad_method');
   const device = request.headers.get('x-device-id') ?? '';
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(device)) throw new Fail(400, 'bad_device');
@@ -102,6 +121,11 @@ async function route(request: Request, env: Env, engine: Engine): Promise<object
 
   if (pathname === '/v1/quota') {
     refuse(await usageOf(env).full(dayOf(Date.now()), limitsOf('transcribe', request, env, id)));
+    return { ok: true };
+  }
+
+  if (pathname === '/v1/report') {
+    await saveReport(request, env, id);
     return { ok: true };
   }
 

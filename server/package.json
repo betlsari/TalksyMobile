@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --ip 0.0.0.0 --var ALLOW_ORIGIN:http://localhost:8081",
+    "dev": "wrangler d1 migrations apply talksy --local && wrangler dev --ip 0.0.0.0 --var ALLOW_ORIGIN:http://localhost:8081",
     "test": "vitest run",
     "types": "wrangler types",
     "typecheck": "wrangler types && tsc --noEmit"

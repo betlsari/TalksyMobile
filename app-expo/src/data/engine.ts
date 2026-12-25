@@ -1,4 +1,4 @@
-import type { Level, Session, SpeechFeedback } from './models';
+import type { Level, Mistake, Session, SpeechFeedback } from './models';
 import raw from './samples.json';
 
 /** Değerlendirmenin neden yapılamadığı; ekranda görünen cümleler src/data/troubles.ts içinde. */
@@ -23,6 +23,8 @@ export interface SpeechEngine {
   transcribe(a: { audio: string | null; topic: string; seconds: number }): Promise<{ text: string; seconds: number }>;
   /** Sözleşmedeki geri bildirim. Ekran bu sürede metni gösterir. */
   evaluate(a: { text: string; level: Level; topic: string; seconds: number }): Promise<SpeechFeedback>;
+  /** Kullanıcının yanlış bulduğu düzeltmeyi ekibe gönderir. */
+  report(a: { mistake: Mistake; level: Level; topic: string }): Promise<void>;
 }
 
 type Sample = Omit<Session, 'level' | 'date'>;
@@ -32,6 +34,7 @@ const find = (topic: string) => samples.find((s) => s.topic === topic) ?? sample
 /** Ses kaydını dinlemez: her konu için önceden yazılmış bir örnek döndürür. */
 export const sampleEngine = (delay = 8000): SpeechEngine => ({
   async ready() {},
+  async report() {},
   async transcribe({ topic }) {
     const s = find(topic);
     return { text: s.text, seconds: s.duration_sec };

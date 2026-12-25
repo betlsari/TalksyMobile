@@ -1,7 +1,7 @@
 import { requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Easing, Keyboard, KeyboardAvoidingView, Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { troubleOf, type Trouble } from '../data/engine';
 import { countWords, minutesOf, type Session } from '../data/models';
@@ -14,7 +14,7 @@ import { Buddy } from '../ui/buddy';
 import { Bar, Btn, Gap, Gradient, LinkBtn, native, NavBtn, Page, Ring, Screen, Sheet, Spacer } from '../ui/common';
 import { NoticeSheet, type Notice } from '../ui/notice';
 import { m, px, S, shadow } from '../ui/scale';
-import { T, Title } from '../ui/text';
+import { family, T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
 import { useClock } from '../ui/useClock';
 import { ConsentSheet } from './settings';
@@ -320,7 +320,7 @@ function RecordView({ topic, total, elapsed, level, status, onFinish }: { topic:
   );
 }
 
-/** 7. Değerlendirme hazırlanıyor: konuşma metni salt okunur gösterilir. */
+/** 7. Konuşma yazıya çevrilir, kullanıcı yanlış duyulan yerleri düzeltir, sonra değerlendirilir. */
 export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
   useKeepAwake();
   const { topic, seconds, audio } = route.params;
@@ -329,10 +329,13 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
   useEffect(() => {
     latest.current = store;
   });
-  const [speech, setSpeech] = useState<{ text: string; seconds: number } | null>(null);
-  const [trouble, setTrouble] = useState<Trouble | null>(null);
   /** Yazıya çevrilmiş konuşma: tekrar denenince yeniden çevrilmez, hak harcanmaz. */
   const said = useRef<{ text: string; seconds: number } | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  /** Kullanıcının onayladığı metin; gelince değerlendirme başlar. */
+  const [sent, setSent] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [bar] = useState(() => new Animated.Value(0));
   const [progress, setProgress] = useState(0);
@@ -349,19 +352,28 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
     let alive = true;
     const { engine } = latest.current;
     const level = latest.current.level ?? 'B1';
+    // Gerçek süre bilinmediği için çubuk gittikçe yavaşlar: ilk yarısı yazıya çevirme, ikinci yarısı değerlendirme.
+    const crawl = (from: number, to: number) => {
+      bar.setValue(from);
+      Animated.timing(bar, { toValue: to, duration: 20000, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    };
     async function work() {
-      // Gerçek süre bilinmediği için çubuk gittikçe yavaşlar, sonuç gelince dolar.
-      bar.setValue(0);
-      Animated.timing(bar, { toValue: 0.95, duration: 20000, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
       try {
-        said.current ??= await engine.transcribe({ audio, topic, seconds });
-        if (!alive) return;
-        const { text, seconds: spoken } = said.current;
-        setSpeech(said.current);
-        const feedback = await engine.evaluate({ text, level, topic, seconds: spoken });
+        if (!said.current) {
+          crawl(0, 0.45);
+          const result = await engine.transcribe({ audio, topic, seconds });
+          if (!alive) return;
+          said.current = result;
+          setDraft(result.text);
+          Animated.timing(bar, { toValue: 0.5, duration: 350, useNativeDriver: false }).start();
+        }
+        if (sent === null) return; // Önce kullanıcı metne bakar.
+        crawl(0.5, 0.95);
+        const spoken = said.current.seconds;
+        const feedback = await engine.evaluate({ text: sent, level, topic, seconds: spoken });
         if (!alive) return;
         const { now, add } = latest.current;
-        const session: Session = { topic, date: now().toISOString(), level, duration_sec: spoken, text, feedback };
+        const session: Session = { topic, date: now().toISOString(), level, duration_sec: spoken, text: sent, feedback };
         add(session);
         Animated.timing(bar, { toValue: 1, duration: 350, useNativeDriver: false }).start(() => {
           if (alive) navigation.replace(feedbackRoute(session), { session });
@@ -377,33 +389,74 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
     return () => {
       alive = false;
     };
-  }, [attempt, audio, bar, navigation, seconds, topic]);
+  }, [attempt, audio, bar, navigation, seconds, sent, topic]);
+
+  const reviewing = draft !== null && sent === null;
+  const [title, text] = trouble
+    ? [troubles[trouble].title, troubles[trouble].text]
+    : reviewing
+      ? ['Seni doğru duydum mu?', 'Yanlış duyduğum kelimeleri düzelt.']
+      : ['Değerlendirmen hazırlanıyor', draft === null ? 'Konuşmanı yazıya çeviriyorum.' : 'Bu sırada konuşmana göz atabilirsin.'];
 
   return (
     <Screen gradient={G.night} light>
-      <View style={S({ position: 'absolute', left: 24, right: 24, top: 70 + m.top })}>
+      <View style={[S({ position: 'absolute', left: 24, right: 24, top: 70 + m.top }), typing && { opacity: 0 }]}>
         <View style={S({ flexDirection: 'row', alignItems: 'center', gap: 18 })}>
           <Buddy size={104} mood="think" />
           <View style={{ flex: 1 }}>
-            <Title size={23} c={C.white} width={m.W - 170}>{trouble ? troubles[trouble].title : 'Değerlendirmen hazırlanıyor'}</Title>
+            <Title size={23} c={C.white} width={m.W - 170}>{title}</Title>
           </View>
         </View>
         <Gap h={20} />
         <Bar value={progress} track="rgba(255,255,255,0.32)" g={G.waitBar} />
         <Gap h={10} />
-        <T size={15} c={C.white}>
-          {trouble ? troubles[trouble].text : speech ? 'Bu sırada konuşmana göz atabilirsin.' : 'Konuşmanı yazıya çeviriyorum.'}
-        </T>
+        <T size={15} c={C.white}>{text}</T>
       </View>
-      <Sheet top={268} pad={26} bottom={-m.bottom}>
+      {/* Klavye açılınca sayfa yukarı uzar ve klavyenin üstünde biter. */}
+      <KeyboardAvoidingView behavior="padding" style={S({ position: 'absolute', left: 0, right: 0, bottom: 0, top: (typing ? 48 : 268) + m.top })}>
+      <Sheet pad={26} bottom={-m.bottom} style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <T size={19} w={600}>Konuşman</T>
-          {speech && <T size={14} c={C.muted}>{`${minutesOf(speech.seconds)} dakika, ${countWords(speech.text)} kelime`}</T>}
+          {draft !== null && said.current && <T size={14} c={C.muted}>{`${minutesOf(said.current.seconds)} dakika, ${countWords(draft)} kelime`}</T>}
         </View>
         <Gap h={14} />
-        <ScrollView contentContainerStyle={S({ paddingBottom: 28 + m.bottom })}>
-          <T size={17} h={1.68} c={speech ? C.ink : C.muted}>{speech?.text ?? (trouble ? 'Konuşman yazıya çevrilemedi.' : 'Metin birazdan burada görünecek.')}</T>
-        </ScrollView>
+        {reviewing && !trouble ? (
+          <>
+            <TextInput
+              accessibilityLabel="Konuşmanın metni"
+              multiline
+              maxLength={8000}
+              value={draft}
+              onChangeText={setDraft}
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
+              // Klavye öğrencinin hatalarını kendiliğinden düzeltmesin.
+              autoCorrect={false}
+              spellCheck={false}
+              autoCapitalize="none"
+              allowFontScaling={false}
+              textAlignVertical="top"
+              style={[
+                S({ flex: 1, borderRadius: 20, borderWidth: 2, borderColor: typing ? C.blue : C.line, padding: 16, fontSize: 17, lineHeight: 27 }),
+                { fontFamily: family[400], color: C.ink },
+              ]}
+            />
+            <Gap h={12} />
+            {!typing && <T size={14} c={C.muted}>Kendi hatalarını düzeltme, onları birlikte bulacağız.</T>}
+            <View style={S({ paddingTop: 12, paddingBottom: typing ? 16 : 33 + m.bottom })}>
+              {/* key: "Tamam" dokunuşu yerine gelen "Değerlendir"e geçmesin. */}
+              {typing ? (
+                <Btn key="done" label="Tamam" kind="ink" onPress={() => Keyboard.dismiss()} />
+              ) : (
+                <Btn key="send" label="Değerlendir" onPress={draft.trim() ? () => setSent(draft.trim()) : undefined} />
+              )}
+            </View>
+          </>
+        ) : (
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={S({ paddingBottom: 28 + m.bottom })}>
+            <T size={17} h={1.68} c={draft !== null ? C.ink : C.muted}>{draft ?? (trouble ? 'Konuşman yazıya çevrilemedi.' : 'Metin birazdan burada görünecek.')}</T>
+          </ScrollView>
+        )}
         {trouble && (
           <View style={S({ paddingTop: 12, paddingBottom: 33 + m.bottom })}>
             {troubles[trouble].again && (
@@ -428,6 +481,7 @@ export function EvaluatingScreen({ navigation, route }: Props<'Evaluating'>) {
           </View>
         )}
       </Sheet>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }

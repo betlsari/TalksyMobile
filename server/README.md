@@ -22,6 +22,7 @@ Hepsi `x-device-id: <uuid>` başlığı ister. Kimliği uygulama ilk açılışt
 | `GET /v1/quota` | yok | `{ "ok": true }` ya da `daily_limit` / `busy`; hak harcamaz |
 | `POST /v1/transcribe` | ses dosyasının kendisi, `content-type: audio/mp4` (en çok 3 MB) | `{ "text": "..." }` |
 | `POST /v1/evaluate` | `{ "text", "level", "topic", "duration_sec" }` (`SOZLESME.md` 1. bölüm) | `eval/schema/feedback.schema.json` |
+| `POST /v1/report` | `{ "level", "topic", "type", "original", "correction", "explanation" }` | `{ "ok": true }`; cihaz başına günde 20 |
 
 Hatalar `{ "error": "<kod>" }` biçimindedir:
 
@@ -42,6 +43,14 @@ Hatalar `{ "error": "<kod>" }` biçimindedir:
 
 Ücretsiz planda istek başına 10 ms işlemci süresi vardır. Modelin cevabını beklemek buna sayılmaz, ama sesi base64'e çevirmek sayılır; büyük dosyada ölç, gerekirse sağlayıcının dosya yükleme API'sine akıt.
 
+## Hata bildirimleri
+
+Kullanıcının "bu düzeltme yanlış" bildirimleri D1 veritabanına yazılır. İlk yayından önce `npx wrangler d1 create talksy` çalıştırılıp verilen `database_id` `wrangler.jsonc`'ye yazılır, sonra `npx wrangler d1 migrations apply talksy --remote`. Okumak için:
+
+```
+npx wrangler d1 execute talksy --remote --command "SELECT * FROM reports ORDER BY id DESC LIMIT 50"
+```
+
 ## Sınırlar
 
 `wrangler.jsonc` içinde: cihaz başına `PER_DEVICE`, IP başına `PER_IP`, toplam `TOTAL`. Ses ve metin istekleri ayrı sayılır. Haklar Türkiye saatiyle gece yarısı yenilenir. Başarısız istekte cihazın hakkı geri verilir.
@@ -50,4 +59,4 @@ Cihaz kimliği taklit edilebilir; asıl korumayı `PER_IP` ve `TOTAL` sağlar. Y
 
 ## Gizlilik
 
-Ses ve metin saklanmaz, kayıtlara yazılmaz. Sayaçlarda cihaz kimliği ve IP adresi tutulur, ertesi günün ilk isteğinde silinir. Gizlilik politikasında bu ve sesin gönderildiği yapay zekâ servisi yazmalı.
+Ses ve konuşma metni saklanmaz, kayıtlara yazılmaz. Kullanıcı bir düzeltmeyi yanlış diye bildirirse yalnızca o cümle, düzeltmesi, konu ve seviye, kimlik olmadan 180 gün saklanır. Sayaçlarda cihaz kimliği ve IP adresi tutulur, ertesi günün ilk isteğinde silinir. Gizlilik politikasında bu ve sesin gönderildiği yapay zekâ servisi yazmalı.

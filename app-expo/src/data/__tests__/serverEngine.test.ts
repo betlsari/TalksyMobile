@@ -18,6 +18,8 @@ test('Ses ve metin doğru gönderilir', async () => {
   expect(f).toHaveBeenLastCalledWith('https://s/v1/transcribe', expect.objectContaining({ method: 'POST', body: new Uint8Array([1, 2]), headers: { 'x-device-id': 'kimlik', 'content-type': 'audio/mp4' } }));
   await engine.evaluate({ text: 'Hi', level: 'B1', topic: 'T', seconds: 40 });
   expect(f).toHaveBeenLastCalledWith('https://s/v1/evaluate', expect.objectContaining({ body: '{"text":"Hi","level":"B1","topic":"T","duration_sec":40}' }));
+  await engine.report({ mistake: { original: 'a', correction: 'b', explanation: 'c', type: 'tense' }, level: 'B1', topic: 'T' });
+  expect(f).toHaveBeenLastCalledWith('https://s/v1/report', expect.objectContaining({ body: '{"level":"B1","topic":"T","type":"tense","original":"a","correction":"b","explanation":"c"}' }));
 });
 
 test('Sunucu hataları', async () => {

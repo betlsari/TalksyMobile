@@ -36,7 +36,12 @@ export function serverEngine({ url, deviceId, read }: Parts): SpeechEngine {
     }
   }
 
+  const json = (body: object) => ({ data: JSON.stringify(body), type: 'application/json' });
+
   return {
+    async report({ mistake: { original, correction, explanation, type }, level, topic }) {
+      await call('report', SHORT, json({ level, topic, type, original, correction, explanation }));
+    },
     async ready() {
       await call('quota', SHORT);
     },
@@ -46,6 +51,6 @@ export function serverEngine({ url, deviceId, read }: Parts): SpeechEngine {
       return { text, seconds };
     },
     evaluate: ({ text, level, topic, seconds }) =>
-      call('evaluate', LONG, { data: JSON.stringify({ text, level, topic, duration_sec: seconds }), type: 'application/json' }),
+      call('evaluate', LONG, json({ text, level, topic, duration_sec: seconds })),
   };
 }

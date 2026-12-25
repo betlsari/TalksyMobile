@@ -20,7 +20,7 @@ export function BottomSheet({ onClose, children }: { onClose: () => void; childr
 /** button yoksa yapılacak bir şey yoktur, yalnızca kapatılır. */
 export type Notice = { title: string; text: string; button?: string };
 
-export function NoticeSheet({ title, text, button, onPress, onClose }: Notice & { onPress: () => void; onClose: () => void }) {
+export function NoticeSheet({ title, text, button, onPress, onClose }: Notice & { onPress?: () => void; onClose: () => void }) {
   return (
     <BottomSheet onClose={onClose}>
       <Title size={24}>{title}</Title>

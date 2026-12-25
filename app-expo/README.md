@@ -39,7 +39,6 @@ Yayın sürümü için adres `https` olmalı, `src/config.ts` içindeki yapay ze
 - Sunucu adresi verilmediğinde geçmiş ilk açılışta örnek kayıtlarla dolar.
 - Seviye testi soruları ve 150 konu (`src/data/topics.ts`) taslaktır, bir İngilizce öğretmeni kontrol etmeli.
 - "Daha doğal söyle", "Yeni kelimeler" ve "Şunlara çalış" listelerinin tasarımı çizilmedi, görünümleri geçicidir.
-- "Bu düzeltme yanlışsa bildir" yalnızca ekranda işaretler, bir yere göndermez.
 - Uygulama simgesi geçicidir.
 
 ## Kontrol
