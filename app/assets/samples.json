@@ -1,0 +1,222 @@
+[
+  {
+    "topic": "Describe your last birthday",
+    "duration_sec": 60,
+    "text": "My last birthday was in March. On that day I wake up early because I was very excited. In the evening my friends came to my house and, um, they bring a big cake. I didn't know nothing about the party, so it was a real surprise. We listened music and we danced for hours. My sister gave me a book about space. Later we, like, watched a film and ate pizza. Most of my friends stayed until midnight. It was the best day of the year.",
+    "feedback": {
+      "errors": [
+        {"original": "On that day I {wake up} early.", "correction": "On that day I {woke up} early.", "explanation": "Geçmişte olmuş bir günü anlatıyorsun. Bu yüzden “wake” fiilinin geçmiş hâli olan “woke” gerekir.", "type": "tense"},
+        {"original": "They {bring} a big cake.", "correction": "They {brought} a big cake.", "explanation": "“Bring” düzensiz bir fiildir, sonuna “‑ed” almaz. Geçmiş hâli “brought” olur.", "type": "tense"},
+        {"original": "I {didn't know nothing} about the party.", "correction": "I {didn't know anything} about the party.", "explanation": "“Didn't” cümleyi zaten olumsuz yapar. Yanına “nothing” değil, “anything” gelir.", "type": "other"},
+        {"original": "We {listened music}.", "correction": "We {listened to music}.", "explanation": "Neyi dinlediğini söylerken “listen” fiilinden sonra “to” gelir. “Listen to music”, “listen to me” gibi.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "I was very excited", "suggestion": "I was so excited I couldn't sleep", "explanation": "Ne kadar heyecanlandığını göstermek, “very” demekten daha canlı durur."},
+        {"original": "It was the best day of the year", "suggestion": "It was a day I'll never forget", "explanation": "Özel bir günü anlatırken çok kullanılan, doğal bir kapanış cümlesi."}
+      ],
+      "vocabulary": [
+        {"word": "guest", "meaning_tr": "misafir", "example": "The guests arrived at eight."},
+        {"word": "memorable", "meaning_tr": "unutulmaz", "example": "It was a memorable evening."},
+        {"word": "throw a party", "meaning_tr": "parti vermek", "example": "They threw a party for me."}
+      ],
+      "score": 7,
+      "study_topics": ["Geçmiş zaman", "edatlar", "olumsuzluk"]
+    }
+  },
+  {
+    "topic": "Social media: good or bad?",
+    "duration_sec": 120,
+    "text": "I think social media is good and bad at the same time. It help us to talk with our friends, and we can learn many informations in a few minutes. For example, um, I follow some pages about history and science. But there are also problems. Many peoples spend five or six hours on their phones every day. Last year I use my phone too much, and my grades were bad. I was also, like, tired all the time. Then my mother talked to me and I changed my habits. Now I look my phone only after I finish my homework. Another problem is that people only show the good parts of their life. When you see this every day, you can feel bad about yourself. So, um, in my opinion social media is not bad, but we must use it carefully. We should also meet our friends in real life.",
+    "feedback": {
+      "errors": [
+        {"original": "It {help} us to talk with our friends.", "correction": "It {helps} us to talk with our friends.", "explanation": "Özne “it” olduğunda geniş zamanda fiile “‑s” eklenir: “it helps”.", "type": "subject_verb_agreement"},
+        {"original": "We can learn {many informations}.", "correction": "We can learn {a lot of information}.", "explanation": "“Information” İngilizcede sayılamaz. Çoğul “‑s” almaz, önüne “many” de gelmez.", "type": "plural"},
+        {"original": "{Many peoples} spend five or six hours.", "correction": "{Many people} spend five or six hours.", "explanation": "“People” zaten çoğuldur, “insanlar” demektir. Sonuna “‑s” eklenmez.", "type": "plural"},
+        {"original": "Last year I {use} my phone too much.", "correction": "Last year I {used} my phone too much.", "explanation": "“Last year” geçmişi anlatır, fiil de geçmiş zamanda olmalı: “used”.", "type": "tense"},
+        {"original": "Now I {look my phone} only after homework.", "correction": "Now I {look at my phone} only after homework.", "explanation": "Bir şeye baktığını söylerken “look” fiilinden sonra “at” gelir.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "social media is good and bad at the same time", "suggestion": "social media has its pros and cons", "explanation": "İyi ve kötü yanlardan söz ederken “pros and cons” çok doğaldır."}
+      ],
+      "vocabulary": [
+        {"word": "habit", "meaning_tr": "alışkanlık", "example": "Reading is a good habit."},
+        {"word": "waste time", "meaning_tr": "zaman harcamak", "example": "I waste time on my phone."}
+      ],
+      "score": 6,
+      "study_topics": ["Sayılamayan isimler", "geniş zaman", "edatlar"]
+    }
+  },
+  {
+    "topic": "What is your dream job?",
+    "duration_sec": 120,
+    "text": "My dream job is to be a pilot. When I was seven, I fly for the first time with my family and I loved it. I looked out of the window for the whole flight. After that day I read a lot of book about planes. I also, um, watch videos about airports and pilots at the weekend. My uncle work at an airport, and he tells me many interesting stories. He says a pilot must be calm and careful. I think I am a calm person, but I have to study harder. I am not very good in maths, so I practise every evening. English is important too, because pilots speak English with each other. In the future I want to travel to many countries and see different cities from the sky. It will be difficult, but I will not give up.",
+    "feedback": {
+      "errors": [
+        {"original": "When I was seven, I {fly} for the first time.", "correction": "When I was seven, I {flew} for the first time.", "explanation": "Yedi yaşındaki bir anını anlatıyorsun. “Fly” fiilinin geçmiş hâli “flew” olur.", "type": "tense"},
+        {"original": "I read {a lot of book} about planes.", "correction": "I read {a lot of books} about planes.", "explanation": "“A lot of” birden fazla şeyi anlatır. Sayılabilen isim çoğul olmalı: “books”.", "type": "plural"},
+        {"original": "My uncle {work} at an airport.", "correction": "My uncle {works} at an airport.", "explanation": "“My uncle” tek kişidir. Geniş zamanda fiile “‑s” eklenir.", "type": "subject_verb_agreement"},
+        {"original": "I am not very {good in} maths.", "correction": "I am not very {good at} maths.", "explanation": "Bir konuda iyi olduğunu söylerken “good” sözcüğünden sonra “at” gelir.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "My dream job is to be a pilot", "suggestion": "I've always dreamed of becoming a pilot", "explanation": "Eskiden beri süren bir hayali anlatmanın daha doğal yolu."}
+      ],
+      "vocabulary": [
+        {"word": "career", "meaning_tr": "meslek hayatı", "example": "She wants a career in medicine."},
+        {"word": "give up", "meaning_tr": "vazgeçmek", "example": "Don't give up on your dreams."}
+      ],
+      "score": 7,
+      "study_topics": ["Geçmiş zaman", "çoğul isimler", "edatlar"]
+    }
+  },
+  {
+    "topic": "City or countryside?",
+    "duration_sec": 60,
+    "text": "I live in a big city, but I like the countryside more. Last summer I stay at my grandparents' village for two weeks. It was very quiet and the air was clean. In the city there are too many car, and, um, everybody is always in a hurry. My grandmother have a small garden, and we ate fresh tomatoes every day. In the evenings we, like, sat outside and looked at the stars. But the city has good sides too. We arrived to the hospital in five minutes when my brother was ill.",
+    "feedback": {
+      "errors": [
+        {"original": "Last summer I {stay} at my grandparents' village.", "correction": "Last summer I {stayed} at my grandparents' village.", "explanation": "“Last summer” geçmişi anlatır. Fiile “‑ed” eklenir: “stayed”.", "type": "tense"},
+        {"original": "There are {too many car}.", "correction": "There are {too many cars}.", "explanation": "“Many” sözcüğünden sonra isim çoğul olur: “cars”.", "type": "plural"},
+        {"original": "My grandmother {have} a small garden.", "correction": "My grandmother {has} a small garden.", "explanation": "“He, she, it” ile “have” değil “has” kullanılır.", "type": "subject_verb_agreement"},
+        {"original": "We {arrived to} the hospital.", "correction": "We {arrived at} the hospital.", "explanation": "Bir binaya vardığını söylerken “arrive” fiilinden sonra “at” gelir.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "I like the countryside more", "suggestion": "I prefer the countryside", "explanation": "İki şeyi karşılaştırırken “prefer” daha kısa ve doğaldır."}
+      ],
+      "vocabulary": [
+        {"word": "peaceful", "meaning_tr": "huzurlu", "example": "The village is peaceful."},
+        {"word": "crowded", "meaning_tr": "kalabalık", "example": "The bus was crowded."}
+      ],
+      "score": 6,
+      "study_topics": ["Geçmiş zaman", "has / have", "çoğul isimler"]
+    }
+  },
+  {
+    "topic": "Describe a memorable trip",
+    "duration_sec": 180,
+    "text": "The most memorable trip of my life was to Cappadocia. I went there two years ago with my parents and my cousin. We go there by car, and the journey took about eight hours. On the way we stopped at a salt lake and took a lot of photos. Our hotel was inside a real cave, so I was very surprised. The rooms were small but warm. On the first day we walked in the valleys and saw the fairy chimneys. They looked like, um, giant mushrooms. In the afternoon we visited an underground city. It was dark and the tunnels were very narrow. My cousin was a little afraid, but I loved it. On the second day we wake up at four o'clock because we wanted to see the balloons. It was still dark and very cold. Then the sun came up, and more than a hundred balloons flew over us. Nobody spoke for a few minutes. My father taked a photo of that moment, and it is still on our wall. After breakfast we bought some small gifts for our friends. In the evening we ate a local dish and listened to live music. On the last day I was sad because I didn't want to go home. I talked about this trip during weeks. I learned that travelling is not only about seeing places, it is also about spending time with your family. One day I want to go back and fly in a balloon.",
+    "feedback": {
+      "errors": [
+        {"original": "We {go} there by car.", "correction": "We {went} there by car.", "explanation": "İki yıl önceki bir geziyi anlatıyorsun. “Go” fiilinin geçmiş hâli “went” olur.", "type": "tense"},
+        {"original": "On the second day we {wake up} at four.", "correction": "On the second day we {woke up} at four.", "explanation": "Gezinin ikinci günü de geçmişte kaldı. “Wake” yerine “woke” gerekir.", "type": "tense"},
+        {"original": "My father {taked} a photo.", "correction": "My father {took} a photo.", "explanation": "“Take” düzensiz bir fiildir. Geçmiş hâli “taked” değil “took” olur.", "type": "tense"},
+        {"original": "I talked about this trip {during weeks}.", "correction": "I talked about this trip {for weeks}.", "explanation": "Bir şeyin ne kadar sürdüğünü söylerken “for” kullanılır: “for weeks”.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "I was very surprised", "suggestion": "I couldn't believe my eyes", "explanation": "Şaşırdığını anlatmanın daha canlı bir yolu."},
+        {"original": "Nobody spoke for a few minutes", "suggestion": "We were lost for words", "explanation": "Etkilenip konuşamamayı anlatan doğal bir deyim."}
+      ],
+      "vocabulary": [
+        {"word": "journey", "meaning_tr": "yolculuk", "example": "The journey took two hours."},
+        {"word": "breathtaking", "meaning_tr": "nefes kesici", "example": "The view was breathtaking."},
+        {"word": "look forward to", "meaning_tr": "dört gözle beklemek", "example": "I look forward to the trip."}
+      ],
+      "score": 8,
+      "study_topics": ["Düzensiz fiiller", "for / during"]
+    }
+  },
+  {
+    "topic": "Describe your hometown",
+    "duration_sec": 60,
+    "text": "I come from Eskişehir. It is a city in the middle of Turkey, and it is famous for its river and its universities. There is many students, so the city is always young and full of life. When I was a child, we go to the river every Sunday and, um, fed the ducks. In winter it is very cold, but in spring the parks are beautiful. My favourite place is an old street with colourful houses. I am living there since I was born, and I don't want to leave.",
+    "feedback": {
+      "errors": [
+        {"original": "{There is} many students.", "correction": "{There are} many students.", "explanation": "“Students” çoğul olduğu için “there is” değil “there are” gerekir.", "type": "subject_verb_agreement"},
+        {"original": "When I was a child, we {go} to the river.", "correction": "When I was a child, we {went} to the river.", "explanation": "Çocukluğunu anlatıyorsun. “Go” fiilinin geçmiş hâli “went” olur.", "type": "tense"},
+        {"original": "I {am living} there since I was born.", "correction": "I {have lived} there since I was born.", "explanation": "Geçmişte başlayıp süren bir durum için “since” ile “have lived” kullanılır.", "type": "tense"}
+      ],
+      "better_phrases": [
+        {"original": "the city is always young and full of life", "suggestion": "the city has a lively atmosphere", "explanation": "Canlı bir şehri anlatırken çok kullanılan bir kalıp."}
+      ],
+      "vocabulary": [
+        {"word": "lively", "meaning_tr": "hareketli, canlı", "example": "It is a lively street."},
+        {"word": "grow up", "meaning_tr": "büyümek", "example": "I grew up in a small town."}
+      ],
+      "score": 7,
+      "study_topics": ["there is / there are", "since ile zaman"]
+    }
+  },
+  {
+    "topic": "What music do you love?",
+    "duration_sec": 60,
+    "text": "I love many kinds of music, but my favourite is rock. I listen it every day on the way to school. Last month I go to a concert with my brother. The band played for, um, two hours, and we sang every song together. My brother also play the guitar, and he teaches me some songs at home. Music makes me happy when I am tired. When I study, I prefer slow songs without words, because they help me to focus.",
+    "feedback": {
+      "errors": [
+        {"original": "I {listen it} every day.", "correction": "I {listen to it} every day.", "explanation": "“Listen” fiilinden sonra neyi dinlediğini söylerken “to” gelir.", "type": "preposition"},
+        {"original": "Last month I {go} to a concert.", "correction": "Last month I {went} to a concert.", "explanation": "“Last month” geçmişi anlatır. “Go” fiilinin geçmiş hâli “went” olur.", "type": "tense"},
+        {"original": "My brother also {play} the guitar.", "correction": "My brother also {plays} the guitar.", "explanation": "“My brother” tek kişidir. Geniş zamanda fiile “‑s” eklenir.", "type": "subject_verb_agreement"}
+      ],
+      "better_phrases": [
+        {"original": "Music makes me happy", "suggestion": "Music always cheers me up", "explanation": "Moralini düzelten bir şeyi anlatırken “cheer up” çok doğaldır."}
+      ],
+      "vocabulary": [
+        {"word": "lyrics", "meaning_tr": "şarkı sözleri", "example": "I know all the lyrics."},
+        {"word": "catchy", "meaning_tr": "akılda kalan", "example": "It is a catchy song."}
+      ],
+      "score": 7,
+      "study_topics": ["Edatlar", "geçmiş zaman"]
+    }
+  },
+  {
+    "topic": "Is homework useful?",
+    "duration_sec": 60,
+    "text": "In my opinion homework is useful, but only if it is not too much. When teachers gives us ten pages every day, we, um, get bored and we don't learn anything. Short homework is better. Last week our teacher give us only five questions, and I understood the topic very well. I also think we need free time for sport and friends. Some students do their homeworks at night and they are tired in the morning. So, like, a little homework is good for us, but a lot of homework is not.",
+    "feedback": {
+      "errors": [
+        {"original": "When {teachers gives} us ten pages.", "correction": "When {teachers give} us ten pages.", "explanation": "“Teachers” çoğuldur. Çoğul özneyle fiil “‑s” almaz.", "type": "subject_verb_agreement"},
+        {"original": "Last week our teacher {give} us five questions.", "correction": "Last week our teacher {gave} us five questions.", "explanation": "“Last week” geçmişi anlatır. “Give” fiilinin geçmiş hâli “gave” olur.", "type": "tense"},
+        {"original": "Some students do {their homeworks} at night.", "correction": "Some students do {their homework} at night.", "explanation": "“Homework” İngilizcede sayılamaz, çoğul “‑s” almaz.", "type": "plural"}
+      ],
+      "better_phrases": [
+        {"original": "only if it is not too much", "suggestion": "as long as there isn't too much of it", "explanation": "Bir koşul koyarken “as long as” kulağa daha doğal gelir."}
+      ],
+      "vocabulary": [
+        {"word": "useful", "meaning_tr": "yararlı", "example": "This app is useful."},
+        {"word": "balance", "meaning_tr": "denge", "example": "We need a balance between work and play."}
+      ],
+      "score": 7,
+      "study_topics": ["Özne-fiil uyumu", "sayılamayan isimler"]
+    }
+  },
+  {
+    "topic": "Describe your best friend",
+    "duration_sec": 60,
+    "text": "My best friend's name is Deniz. We met at primary school, and we are friends for ten years. Deniz is funny and, um, very patient. When I have a problem, I always talk with Deniz first. Deniz like drawing, and I like writing, so we make small comics together. Last year we win a prize at our school with one of them. We don't agree about everything, but we never fight for a long time. I think a good friend must be honest, and Deniz is the most honest person I know.",
+    "feedback": {
+      "errors": [
+        {"original": "We {are} friends for ten years.", "correction": "We {have been} friends for ten years.", "explanation": "On yıl önce başlayıp hâlâ süren bir arkadaşlık için “have been” gerekir.", "type": "tense"},
+        {"original": "Deniz {like} drawing.", "correction": "Deniz {likes} drawing.", "explanation": "Tek bir kişiden söz ederken geniş zamanda fiile “‑s” eklenir.", "type": "subject_verb_agreement"},
+        {"original": "Last year we {win} a prize.", "correction": "Last year we {won} a prize.", "explanation": "“Last year” geçmişi anlatır. “Win” fiilinin geçmiş hâli “won” olur.", "type": "tense"}
+      ],
+      "better_phrases": [
+        {"original": "We don't agree about everything", "suggestion": "We don't always see eye to eye", "explanation": "Her konuda aynı düşünmemeyi anlatan doğal bir deyim."}
+      ],
+      "vocabulary": [
+        {"word": "patient", "meaning_tr": "sabırlı", "example": "My teacher is very patient."},
+        {"word": "get along", "meaning_tr": "iyi anlaşmak", "example": "We get along well."}
+      ],
+      "score": 7,
+      "study_topics": ["have been + for", "geniş zaman"]
+    }
+  },
+  {
+    "topic": "What is your favourite food?",
+    "duration_sec": 60,
+    "text": "My favourite food is mantı. It is a Turkish dish with small pieces of dough and meat, and we eat it with yoghurt. My grandmother make the best mantı in the world. When I was little, I sit next to her in the kitchen and, um, helped her. It takes a lot of time, but it is worth it. We usually eat it at Sundays with the whole family. I also like pizza, but mantı is special for me because it reminds me of my childhood.",
+    "feedback": {
+      "errors": [
+        {"original": "My grandmother {make} the best mantı.", "correction": "My grandmother {makes} the best mantı.", "explanation": "“My grandmother” tek kişidir. Geniş zamanda fiile “‑s” eklenir.", "type": "subject_verb_agreement"},
+        {"original": "When I was little, I {sit} next to her.", "correction": "When I was little, I {sat} next to her.", "explanation": "Çocukluğunu anlatıyorsun. “Sit” fiilinin geçmiş hâli “sat” olur.", "type": "tense"},
+        {"original": "We usually eat it {at Sundays}.", "correction": "We usually eat it {on Sundays}.", "explanation": "Gün adlarının önünde “at” değil “on” kullanılır.", "type": "preposition"}
+      ],
+      "better_phrases": [
+        {"original": "mantı is special for me", "suggestion": "it has a special place in my heart", "explanation": "Senin için değerli bir şeyi anlatan sıcak bir kalıp."}
+      ],
+      "vocabulary": [
+        {"word": "homemade", "meaning_tr": "ev yapımı", "example": "I love homemade bread."},
+        {"word": "recipe", "meaning_tr": "yemek tarifi", "example": "This is my mother's recipe."}
+      ],
+      "score": 7,
+      "study_topics": ["Geniş zaman", "gün adlarıyla edat"]
+    }
+  }
+]
