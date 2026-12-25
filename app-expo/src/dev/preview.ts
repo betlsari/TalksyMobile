@@ -1,4 +1,5 @@
 import { demoHistory } from '../data/engine';
+import { SLICES, topics } from '../data/topics';
 import type { Saved } from '../data/store';
 import type { Routes } from '../nav';
 
@@ -7,6 +8,7 @@ import type { Routes } from '../nav';
  * Ekranı onaylanan tasarımdaki hâliyle açar; tasarım görselleriyle karşılaştırmak için.
  */
 const topic = 'Describe your last birthday';
+const wheel = topics.B1.slice(0, SLICES);
 const now = new Date(2026, 11, 12, 18);
 const sessions = demoHistory(now);
 const session = sessions[0];
@@ -16,8 +18,8 @@ const shots: Record<string, Shot> = {
   Main: { name: 'Level', params: undefined },
   SeviyeTesti: { name: 'LevelTest', params: { start: 3, picked: 2 } },
   SeviyeSonucu: { name: 'LevelResult', params: { level: 'B1' } },
-  Cark: { name: 'Home', params: undefined },
-  KonuCikti: { name: 'Home', params: { win: 3 } },
+  Cark: { name: 'Home', params: { topics: wheel } },
+  KonuCikti: { name: 'Home', params: { win: 3, topics: wheel } },
   Sure: { name: 'Duration', params: { topic } },
   Hazirlik: { name: 'Prepare', params: { topic, minutes: 1, frozen: 14 } },
   Kayit: { name: 'Record', params: { topic, minutes: 1, frozen: 38 } },

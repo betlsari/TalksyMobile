@@ -1,6 +1,7 @@
 import { demoHistory, samples } from '../engine';
 import { levelFor, questions } from '../levelTest';
-import { countErrors, countFillers, errorLabel, highlight, topics } from '../models';
+import { countErrors, countFillers, errorLabel, highlight } from '../models';
+import { topics } from '../topics';
 import { averageScore, dayLabel, streak, totalMinutes, week } from '../stats';
 
 test('Vurgulanacak kısım', () => {
@@ -19,8 +20,9 @@ test('Seviye testi', () => {
   for (const q of questions) expect(q.options[q.answer]).toBeTruthy();
 });
 
-test('Çarktaki her konunun örneği var', () => {
-  expect(new Set(samples.map((s) => s.topic))).toEqual(new Set(topics.map((t) => t.title)));
+test('Örneklerin konusu B1 listesinde var', () => {
+  const titles = topics.B1.map((t) => t.title);
+  for (const s of samples) expect(titles).toContain(s.topic);
 });
 
 test('Örnekler sözleşmeye uyuyor', () => {

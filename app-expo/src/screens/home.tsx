@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
-import { countErrors, errorLabel, minutesOf, topics, type Session } from '../data/models';
+import { countErrors, errorLabel, minutesOf, type Session } from '../data/models';
 import { averageScore, dayLabel, streak, totalMinutes, week } from '../data/stats';
 import { useStore } from '../data/store';
+import { pickTopics, SLICES, type Topic } from '../data/topics';
 import { feedbackRoute, useNav, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
 import { Bar, Btn, Gap, Icon, LinkBtn, native, Ring, Screen, Sheet, Tabs } from '../ui/common';
@@ -16,20 +17,23 @@ import { Wheel } from '../ui/wheel';
 
 /** Alt menülü ana sayfa: Çark, Geçmiş, İlerleme. */
 export function HomeScreen({ route }: Props<'Home'>) {
+  const { level, sessions } = useStore();
   const [tab, setTab] = useState(route.params?.tab ?? 0);
+  // Konular ana sayfa her açıldığında yenilenir; sekme değişince aynı kalır.
+  const [topics] = useState(() => route.params?.topics ?? pickTopics(level ?? 'B1', sessions.map((s) => s.topic)));
   if (tab === 1) return <HistoryTab onTab={setTab} />;
   if (tab === 2) return <ProgressTab onTab={setTab} />;
-  return <WheelTab start={route.params?.win} onTab={setTab} />;
+  return <WheelTab topics={topics} start={route.params?.win} onTab={setTab} />;
 }
 
 type TabProps = { onTab: (i: number) => void };
-const labels = topics.map((t) => t.label);
-const STEP = 360 / topics.length;
+const STEP = 360 / SLICES;
 const mod360 = (d: number) => ((d % 360) + 360) % 360;
 const run = (a: Animated.CompositeAnimation) => new Promise<boolean>((done) => a.start(({ finished }) => done(finished)));
 
 /** 2. Çark ve 3. Konu çıktı. Çark durunca yukarı kayar, konu kartı alttan gelir. */
-function WheelTab({ start, onTab }: TabProps & { start?: number }) {
+function WheelTab({ topics, start, onTab }: TabProps & { topics: Topic[]; start?: number }) {
+  const labels = useMemo(() => topics.map((t) => t.label), [topics]);
   const nav = useNav();
   const store = useStore();
   const [win, setWin] = useState<number | null>(start ?? null);
@@ -49,7 +53,8 @@ function WheelTab({ start, onTab }: TabProps & { start?: number }) {
     const still = await AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
     if (open && !(await move(0))) return;
     setWin(null);
-    const w = Math.floor(Math.random() * topics.length);
+    // Tekrar çevrilince aynı konu gelmez.
+    const w = win === null ? Math.floor(Math.random() * SLICES) : (win + 1 + Math.floor(Math.random() * (SLICES - 1))) % SLICES;
     const from = mod360(rest);
     // En az beş tam tur atar ve seçilen dilim iğnenin altında durur.
     const to = from + 360 * 5 + mod360(-STEP * w - from);

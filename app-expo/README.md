@@ -37,7 +37,7 @@ Yayın sürümünde adres şarttır ve `https` olmalıdır; yoksa uygulama açı
 - Ses kaydedilip sunucuya gönderilir ama model henüz bağlı değildir: metin ve geri bildirim örnektir.
 - Kayıt (`m4a`, tek kanal, 16 kHz) `transcribe` işlevine `audio` adresiyle gelir ve değerlendirme ekranından çıkınca silinir.
 - Sunucu adresi verilmediğinde geçmiş ilk açılışta örnek kayıtlarla dolar.
-- Seviye testi soruları taslaktır, bir İngilizce öğretmeni kontrol etmeli.
+- Seviye testi soruları ve 150 konu (`src/data/topics.ts`) taslaktır, bir İngilizce öğretmeni kontrol etmeli.
 - "Daha doğal söyle", "Yeni kelimeler" ve "Şunlara çalış" listelerinin tasarımı çizilmedi, görünümleri geçicidir.
 - "Bu düzeltme yanlışsa bildir" yalnızca ekranda işaretler, bir yere göndermez.
 - Uygulama simgesi geçicidir.

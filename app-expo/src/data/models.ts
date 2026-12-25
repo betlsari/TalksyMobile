@@ -10,20 +10,6 @@ export const levelTexts: Record<Level, { claim: string; praise: string }> = {
   C1: { claim: 'Zor konularda akıcıyım', praise: 'Zor konularda akıcı konuşuyorsun' },
 };
 
-/** Çarktaki dilimler: kısa etiket ve konuşma konusu. */
-export const topics = [
-  { label: 'Hometown', title: 'Describe your hometown' },
-  { label: 'Music', title: 'What music do you love?' },
-  { label: 'Dream job', title: 'What is your dream job?' },
-  { label: 'Birthday', title: 'Describe your last birthday' },
-  { label: 'Homework', title: 'Is homework useful?' },
-  { label: 'Travel', title: 'Describe a memorable trip' },
-  { label: 'Best friend', title: 'Describe your best friend' },
-  { label: 'City life', title: 'City or countryside?' },
-  { label: 'Social media', title: 'Social media: good or bad?' },
-  { label: 'Food', title: 'What is your favourite food?' },
-];
-
 /** Hata türünün ekranda görünen adı ve sonuç cümlesindeki hâli. */
 const errorLabels: Record<string, [string, string]> = {
   tense: ['Geçmiş zaman', 'Geçmiş zamana'],

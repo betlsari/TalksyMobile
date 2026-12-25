@@ -2,13 +2,15 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { Level, Session } from './data/models';
+import type { Topic } from './data/topics';
 
 /** frozen: yalnızca önizlemede; sayacı verilen saniyede durdurur. */
 export type Routes = {
   Level: undefined;
   LevelTest: { start?: number; picked?: number } | undefined;
   LevelResult: { level: Level };
-  Home: { tab?: number; win?: number } | undefined;
+  /** win, topics: yalnızca önizlemede. */
+  Home: { tab?: number; win?: number; topics?: Topic[] } | undefined;
   Duration: { topic: string };
   Prepare: { topic: string; minutes: number; frozen?: number };
   Record: { topic: string; minutes: number; frozen?: number };
