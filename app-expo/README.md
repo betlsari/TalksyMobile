@@ -60,7 +60,6 @@ eas init            # app.json'a proje kimliğini ekler, commit edilmeli
 - Kayıt (`m4a`, tek kanal, 16 kHz) `transcribe` işlevine `audio` adresiyle gelir ve değerlendirme ekranından çıkınca silinir.
 - Sunucu adresi verilmediğinde geçmiş ilk açılışta örnek kayıtlarla dolar.
 - Seviye testi soruları ve 150 konu (`src/data/topics.ts`) taslaktır, bir İngilizce öğretmeni kontrol etmeli.
-- Uygulama simgesi geçicidir.
 
 ## Kontrol
 

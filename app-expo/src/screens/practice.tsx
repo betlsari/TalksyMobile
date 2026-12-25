@@ -160,7 +160,7 @@ const waves = [16, 30, 48, 28, 62, 84, 44, 70, 100, 56, 80, 38, 60, 92, 48, 28, 
 export function RecordScreen(props: Props<'Record'>) {
   const { topic, minutes, frozen } = props.route.params;
   if (frozen === undefined) return <LiveRecord {...props} />;
-  return <RecordView topic={topic} total={minutes * 60} elapsed={minutes * 60 - frozen} status="Seni dinliyorum" />;
+  return <RecordView topic={topic} total={minutes * 60} elapsed={minutes * 60 - frozen} status="Seni dinliyorum" onFinish={() => {}} />;
 }
 
 const problems: Record<Problem, [title: string, text: string]> = {
