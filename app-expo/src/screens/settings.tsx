@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import app from '../../app.json';
-import { AI_SERVICE, PRIVACY_URL } from '../config';
+import { AI_SERVICE, PRIVACY_URL, TEST_BUILD } from '../config';
 import { useStore } from '../data/store';
 import type { Props } from '../nav';
 import { Btn, Dot, Gap, Icon, LinkBtn, NavBtn, Page, Screen, Spacer } from '../ui/common';
@@ -13,7 +13,7 @@ import { C } from '../ui/theme';
 
 const service = AI_SERVICE ?? 'bir yapay zekâ servisi';
 
-const noPolicy: Notice = { title: 'Henüz hazır değil', text: 'Gizlilik politikası sayfası yayınlanmadı. Adresi src/config.ts içine yazılacak.' };
+const noPolicy: Notice = { title: 'Henüz hazır değil', text: 'Gizlilik politikası sayfası yayınlanmadı. Adresi src/release.json içine yazılacak.' };
 const noBrowser: Notice = { title: 'Sayfa açılamadı', text: `Gizlilik politikasını şu adreste okuyabilirsin: ${PRIVACY_URL}` };
 /** Politikayı açar; açamazsa gösterilecek uyarıyı döndürür. */
 async function openPolicy(): Promise<Notice | null> {
@@ -88,7 +88,7 @@ export function SettingsScreen({ navigation }: Props<'Settings'>) {
           <Row title="Gizlilik politikası" sub="Verilerin nasıl kullanılıyor?" onPress={() => openPolicy().then(setNotice)} />
         </View>
         <Spacer />
-        <T size={14} c={C.muted} center>{`Talksy ${app.expo.version}`}</T>
+        <T size={14} c={C.muted} center>{`Talksy ${app.expo.version}${TEST_BUILD ? ' (test sürümü)' : ''}`}</T>
       </Page>
       {notice && <NoticeSheet {...notice} onPress={close} onClose={close} />}
       {asking === 'consent' && (

@@ -30,7 +30,29 @@ Adres verilmezse uygulama internetsiz, örnek veriyle çalışır. Sunucuyla den
 2. `.env.example` dosyasını `.env.local` olarak kopyala. Tarayıcı için adres `http://localhost:8787`; telefon için bilgisayarın Wi-Fi adresi, örneğin `http://192.168.1.20:8787`.
 3. `npx expo start --clear` (tarayıcı için `--web`).
 
-Yayın sürümü için adres `https` olmalı, `src/config.ts` içindeki yapay zekâ servisinin adı ve gizlilik politikası adresi de doldurulmalıdır; biri eksikse uygulama açılmaz. Model sunucuda seçilir (`server/README.md`), uygulama değişmez.
+Yayın sürümü için adres `https` olmalı, `src/release.json` içindeki yapay zekâ servisinin adı ve gizlilik politikası adresi de doldurulmalıdır; biri eksikse derleme durur. Model sunucuda seçilir (`server/README.md`), uygulama değişmez.
+
+## Telefona kurulacak sürüm
+
+Expo'nun bulut servisi (EAS) derler, Mac gerekmez. Bir kez yapılacaklar:
+
+```
+npm install --global eas-cli
+eas login
+eas init            # app.json'a proje kimliğini ekler, commit edilmeli
+```
+
+| Sürüm | Komut | Sonuç |
+|---|---|---|
+| Android test | `eas build --profile test --platform android` | Bağlantıdan doğrudan kurulan APK |
+| iPhone test | `eas build --profile test --platform ios --auto-submit` | TestFlight (Apple geliştirici hesabı gerekir) |
+| Yayın | `eas build --profile production --platform all` | Mağaza paketleri |
+
+- Test sürümü sunucu adresi olmadan örnek veriyle çalışır. Gerçek sunucuyla denemek için `eas.json`'daki `test.env` içine `EXPO_PUBLIC_SERVER_URL` (https) eklenir. Test sürümü mağazada yayınlanmaz.
+- Yayın sürümü için `production.env` içine `EXPO_PUBLIC_SERVER_URL` yazılır ve `src/release.json` doldurulur. `npm run check:release` eksikleri söyler.
+- Derleme numarası kendiliğinden artar; kullanıcıya görünen sürüm `app.json`'daki `version` alanıdır.
+- `com.talksy.talksy` kimliği mağazaya ilk yüklemeden sonra değiştirilemez.
+- Android imza anahtarını EAS saklar; `eas credentials` ile bir yedeğini indirin.
 
 ## Henüz gerçek olmayanlar
 

@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AI_SERVICE, missingFor, PRIVACY_URL } from './src/config';
+import { missing, SERVER_URL as url, TEST_BUILD } from './src/config';
 import { sampleEngine, type SpeechEngine } from './src/data/engine';
 import { deviceId } from './src/data/deviceId';
 import { readRecording } from './src/data/recordingFile';
@@ -27,9 +27,7 @@ import { measure } from './src/ui/scale';
 import { G } from './src/ui/theme';
 
 // Sunucu adresi verilmezse örnek motor çalışır. Mağazaya örnek verili ya da onay metni eksik sürüm çıkmasın.
-const url = process.env.EXPO_PUBLIC_SERVER_URL;
-const missing = missingFor({ url, service: AI_SERVICE, privacy: PRIVACY_URL });
-if (!__DEV__ && missing.length) throw new Error(`Yayın için eksik: ${missing.join(', ')}`);
+if (!__DEV__ && !TEST_BUILD && missing.length) throw new Error(`Yayın için eksik: ${missing.join(', ')}`);
 const defaultEngine = url ? serverEngine({ url, deviceId, read: readRecording }) : sampleEngine();
 
 const preview = __DEV__ && Platform.OS === 'web' ? findPreview(window.location.search) : null;

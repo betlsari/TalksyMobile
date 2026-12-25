@@ -1,4 +1,4 @@
-import { missingFor } from '../../config';
+import { missingFor } from '../../../scripts/missing';
 
 test('Yayın sürümü eksik bilgiyle açılmaz', () => {
   expect(missingFor({ service: null, privacy: null })).toHaveLength(3);

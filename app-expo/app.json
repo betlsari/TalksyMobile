@@ -7,8 +7,12 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.talksy.talksy"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.talksy.talksy",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "tr"
+      }
     },
     "android": {
       "adaptiveIcon": {
