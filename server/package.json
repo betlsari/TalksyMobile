@@ -1,0 +1,20 @@
+{
+  "name": "talksy-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply talksy --local && wrangler dev --ip 0.0.0.0 --var ALLOW_ORIGIN:http://localhost:8081",
+    "test": "vitest run",
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

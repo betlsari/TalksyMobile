@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Talksy",
+    "slug": "talksy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.talksy.talksy",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "tr",
+        "RCTAsyncStorageExcludeFromBackup": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2448F5",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "allowBackup": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.talksy.talksy",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 170,
+          "backgroundColor": "#2448F5"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Talksy, İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonunu kullanır.",
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ],
+    "backgroundColor": "#2448F5"
+  }
+}
