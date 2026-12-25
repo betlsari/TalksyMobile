@@ -30,7 +30,7 @@ Adres verilmezse uygulama internetsiz, örnek veriyle çalışır. Sunucuyla den
 2. `.env.example` dosyasını `.env.local` olarak kopyala. Tarayıcı için adres `http://localhost:8787`; telefon için bilgisayarın Wi-Fi adresi, örneğin `http://192.168.1.20:8787`.
 3. `npx expo start --clear` (tarayıcı için `--web`).
 
-Yayın sürümünde adres şarttır ve `https` olmalıdır; yoksa uygulama açılmaz. Model sunucuda seçilir (`server/README.md`), uygulama değişmez.
+Yayın sürümü için adres `https` olmalı, `src/config.ts` içindeki yapay zekâ servisinin adı ve gizlilik politikası adresi de doldurulmalıdır; biri eksikse uygulama açılmaz. Model sunucuda seçilir (`server/README.md`), uygulama değişmez.
 
 ## Henüz gerçek olmayanlar
 

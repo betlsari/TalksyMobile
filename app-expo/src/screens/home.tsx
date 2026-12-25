@@ -97,13 +97,24 @@ function WheelTab({ topics, start, onTab }: TabProps & { topics: Topic[]; start?
 
       <View style={S({ position: 'absolute', left: 24, right: 24, top: 52 + m.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })}>
         <T size={23} w={800} ls={-0.03}>talksy</T>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => !busy.current && nav.navigate('Level')}
-          style={S({ backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9 })}
-        >
-          <T size={15} w={600} c={C.blue}>{`Seviye ${store.level ?? 'B1'}`}</T>
-        </Pressable>
+        <View style={S({ flexDirection: 'row', gap: 8 })}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => !busy.current && nav.navigate('Level')}
+            style={S({ backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9 })}
+          >
+            <T size={15} w={600} c={C.blue}>{`Seviye ${store.level ?? 'B1'}`}</T>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ayarlar"
+            hitSlop={6}
+            onPress={() => !busy.current && nav.navigate('Settings')}
+            style={S({ backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 9, justifyContent: 'center' })}
+          >
+            <Icon name="settings" size={20} c={C.blue} />
+          </Pressable>
+        </View>
       </View>
 
       <Animated.View

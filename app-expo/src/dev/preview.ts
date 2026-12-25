@@ -29,12 +29,13 @@ const shots: Record<string, Shot> = {
   Hata4: { name: 'Mistakes', params: { session, start: 3 } },
   Sonuc: { name: 'Result', params: { session } },
   Gecmis: { name: 'Home', params: { tab: 1 } },
+  Ayarlar: { name: 'Settings', params: undefined },
   Ilerleme: { name: 'Home', params: { tab: 2 } },
 };
 
 export function findPreview(search: string) {
   const shot = shots[new URLSearchParams(search).get('ekran') ?? ''];
   if (!shot) return null;
-  const saved: Saved = { level: 'B1', sessions };
+  const saved: Saved = { level: 'B1', sessions, consent: true };
   return { shot, saved, now: () => now };
 }

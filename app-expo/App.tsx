@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AI_SERVICE, missingFor, PRIVACY_URL } from './src/config';
 import { sampleEngine, type SpeechEngine } from './src/data/engine';
 import { deviceId } from './src/data/deviceId';
 import { readRecording } from './src/data/recordingFile';
@@ -21,12 +22,14 @@ import { MistakesScreen, ResultScreen } from './src/screens/feedback';
 import { HomeScreen } from './src/screens/home';
 import { LevelResultScreen, LevelScreen, LevelTestScreen } from './src/screens/level';
 import { DurationScreen, EvaluatingScreen, PrepareScreen, RecordScreen } from './src/screens/practice';
+import { SettingsScreen } from './src/screens/settings';
 import { measure } from './src/ui/scale';
 import { G } from './src/ui/theme';
 
-// Sunucu adresi verilmezse örnek motor çalışır. Mağazaya örnek verili sürüm çıkmasın diye yayında adres şarttır.
+// Sunucu adresi verilmezse örnek motor çalışır. Mağazaya örnek verili ya da onay metni eksik sürüm çıkmasın.
 const url = process.env.EXPO_PUBLIC_SERVER_URL;
-if (!url && !__DEV__) throw new Error('EXPO_PUBLIC_SERVER_URL ayarlanmamış');
+const missing = missingFor({ url, service: AI_SERVICE, privacy: PRIVACY_URL });
+if (!__DEV__ && missing.length) throw new Error(`Yayın için eksik: ${missing.join(', ')}`);
 const defaultEngine = url ? serverEngine({ url, deviceId, read: readRecording }) : sampleEngine();
 
 const preview = __DEV__ && Platform.OS === 'web' ? findPreview(window.location.search) : null;
@@ -63,6 +66,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
             <Stack.Screen name="LevelTest" component={LevelTestScreen} />
             <Stack.Screen name="LevelResult" component={LevelResultScreen} />
             <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="Duration" component={DurationScreen} />
             <Stack.Screen name="Prepare" component={PrepareScreen} />
             <Stack.Screen name="Record" component={RecordScreen} />

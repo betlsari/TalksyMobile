@@ -11,6 +11,7 @@ export type Routes = {
   LevelResult: { level: Level };
   /** win, topics: yalnızca önizlemede. */
   Home: { tab?: number; win?: number; topics?: Topic[] } | undefined;
+  Settings: undefined;
   Duration: { topic: string };
   Prepare: { topic: string; minutes: number; frozen?: number };
   Record: { topic: string; minutes: number; frozen?: number };

@@ -1,7 +1,7 @@
 import { requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Easing, Linking, Pressable, ScrollView, View } from 'react-native';
 
 import { troubleOf, type Trouble } from '../data/engine';
 import { countWords, minutesOf, type Session } from '../data/models';
@@ -12,21 +12,25 @@ import { troubles } from '../data/troubles';
 import { feedbackRoute, goHome, type Props } from '../nav';
 import { Buddy } from '../ui/buddy';
 import { Bar, Btn, Gap, Gradient, LinkBtn, native, NavBtn, Page, Ring, Screen, Sheet, Spacer } from '../ui/common';
+import { NoticeSheet, type Notice } from '../ui/notice';
 import { m, px, S, shadow } from '../ui/scale';
 import { T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
 import { useClock } from '../ui/useClock';
+import { ConsentSheet } from './settings';
 
 /** 4. Süre */
 export function DurationScreen({ navigation, route }: Props<'Duration'>) {
   const { topic } = route.params;
   const [minutes, setMinutes] = useState(1);
-  const { engine } = useStore();
+  const { engine, consent, setConsent } = useStore();
+  const [asking, setAsking] = useState(false);
   const [checking, setChecking] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   // Boşuna konuşulmasın diye internet, günlük hak ve mikrofon izni konuşmadan önce burada kontrol edilir.
-  async function next() {
+  async function next(allowed = consent) {
     setNotice(null);
+    if (!allowed) return setAsking(true);
     setChecking(true);
     try {
       await engine.ready();
@@ -60,8 +64,18 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
         <Spacer />
         <T size={14} c={C.muted} center>Başlamadan önce 20 saniye hazırlanırsın.</T>
         <Gap h={14} />
-        <Btn label={checking ? 'Bir saniye…' : 'Hazırlan'} onPress={checking ? undefined : next} />
+        <Btn label={checking ? 'Bir saniye…' : 'Hazırlan'} onPress={checking ? undefined : () => next()} />
       </Page>
+      {asking && (
+        <ConsentSheet
+          onClose={() => setAsking(false)}
+          onAccept={() => {
+            setAsking(false);
+            setConsent(true);
+            next(true);
+          }}
+        />
+      )}
       {notice && (
         <NoticeSheet
           {...notice}
@@ -77,35 +91,8 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
   );
 }
 
-/** button yoksa yapılacak bir şey yoktur, yalnızca kapatılır. */
-type Notice = { title: string; text: string; button?: string };
 const askMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Konuşmanı değerlendirebilmem için mikrofon izni ver.', button: 'İzin ver' };
 const openMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Mikrofon izni kapalı. Telefonunun ayarlarından Talksy için mikrofonu aç.', button: 'Ayarları aç' };
-
-function NoticeSheet({ title, text, button, onPress, onClose }: Notice & { onPress: () => void; onClose: () => void }) {
-  return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
-        <Pressable accessibilityLabel="Kapat" onPress={onClose} style={{ flex: 1 }} />
-        <Sheet>
-          <Title size={24}>{title}</Title>
-          <Gap h={8} />
-          <T size={16} c={C.muted}>{text}</T>
-          <Gap h={22} />
-          {button ? (
-            <>
-              <Btn label={button} onPress={onPress} />
-              <Gap h={8} />
-              <LinkBtn label="Vazgeç" c={C.muted} onPress={onClose} />
-            </>
-          ) : (
-            <Btn label="Tamam" onPress={onClose} />
-          )}
-        </Sheet>
-      </View>
-    </Modal>
-  );
-}
 
 function MinuteBox({ n, on, onPress }: { n: number; on: boolean; onPress: () => void }) {
   const box = S({ height: 168, borderRadius: 28, alignItems: 'center', justifyContent: 'center' });
