@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Animated, Modal, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Animated, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { countFillers, errorLabel, highlight, praise, summary, wordsPerMinute, type Mistake } from '../data/models';
 import { useStore } from '../data/store';
@@ -9,6 +9,7 @@ import { NoticeSheet } from '../ui/notice';
 import { m, px, S, shadow } from '../ui/scale';
 import { MarkedSentence, T, Title } from '../ui/text';
 import { C, G } from '../ui/theme';
+import { ListSheet, type ListName } from './lists';
 
 const GAP = 12;
 
@@ -153,27 +154,26 @@ const Tag = ({ icon, c, text }: { icon: IconName; c: string; text: string }) => 
   </View>
 );
 
-type Entry = { title: string; sub?: string; body?: string };
-
 /** 8d. Sonuç */
 export function ResultScreen({ navigation, route }: Props<'Result'>) {
   const { session } = route.params;
   const f = session.feedback;
-  const [list, setList] = useState<{ title: string; entries: Entry[] } | null>(null);
-  const more = (title: string, sub: string, bg: string, entries: Entry[]) => (
+  const [list, setList] = useState<ListName | null>(null);
+  const more = (name: ListName, title: string, sub: string, bg: string, n: number) => (
     <Pressable
       accessibilityRole="button"
-      onPress={() => setList({ title, entries })}
+      disabled={!n}
+      onPress={() => setList(name)}
       style={S({ height: 70, borderRadius: 20, paddingLeft: 12, paddingRight: 14, gap: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: bg })}
     >
       <View style={S({ width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: C.white })}>
-        <T size={18} w={700}>{entries.length}</T>
+        <T size={18} w={700}>{n}</T>
       </View>
       <View style={{ flex: 1 }}>
         <T size={16} w={600}>{title}</T>
-        <T size={13} h={23.2 / 13} lines={1}>{sub}</T>
+        <T size={13} h={23.2 / 13} lines={1}>{n ? sub : 'Bu sefer önerim yok'}</T>
       </View>
-      <Icon name="next" size={20} />
+      {n > 0 && <Icon name="next" size={20} />}
     </Pressable>
   );
   return (
@@ -196,26 +196,16 @@ export function ResultScreen({ navigation, route }: Props<'Result'>) {
         </View>
         <Gap h={24} />
         <View style={S({ gap: 10 })}>
-          {more(
-            'Daha doğal söyle',
-            'Cümlelerini güzelleştir',
-            C.skyBg,
-            f.better_phrases.map((p) => ({ title: p.suggestion, sub: `“${p.original}” yerine`, body: p.explanation })),
-          )}
-          {more(
-            'Yeni kelimeler',
-            f.vocabulary.map((v) => v.word).join(', '),
-            C.pinkBg,
-            f.vocabulary.map((v) => ({ title: v.word, sub: v.meaning_tr, body: v.example })),
-          )}
-          {more('Şunlara çalış', f.study_topics.join(', '), C.lilacBg, f.study_topics.map((t) => ({ title: t.charAt(0).toUpperCase() + t.slice(1) })))}
+          {more('phrases', 'Daha doğal söyle', 'Cümlelerini güzelleştir', C.skyBg, f.better_phrases.length)}
+          {more('words', 'Yeni kelimeler', f.vocabulary.map((v) => v.word).join(', '), C.pinkBg, f.vocabulary.length)}
+          {more('study', 'Şunlara çalış', f.study_topics.join(', '), C.lilacBg, f.study_topics.length)}
         </View>
         <Spacer />
         {f.errors.length > 0 && <LinkBtn label="Hatalarıma tekrar bak" onPress={() => navigation.replace('Mistakes', { session })} />}
         <Gap h={8} />
         <Btn label="Yeni konu çevir" kind="ink" onPress={() => goHome(navigation)} />
       </Sheet>
-      {list && <ListModal title={list.title} entries={list.entries} onClose={() => setList(null)} />}
+      {list && <ListSheet name={list} feedback={f} onClose={() => setList(null)} />}
     </Screen>
   );
 }
@@ -226,29 +216,3 @@ const Stat = ({ n, label }: { n: number; label: string }) => (
     <T size={13} c={C.muted}>{label}</T>
   </View>
 );
-
-// Bu üç listenin tasarımı henüz çizilmedi; geçici, sade bir görünüm.
-function ListModal({ title, entries, onClose }: { title: string; entries: Entry[]; onClose: () => void }) {
-  return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
-        <Pressable accessibilityLabel="Kapat" onPress={onClose} style={{ flex: 1 }} />
-        <Sheet bottom={33} style={S({ maxHeight: m.H * 0.75 })}>
-          <Title size={24}>{title}</Title>
-          <Gap h={16} />
-          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={S({ gap: 10 })}>
-            {entries.map((e) => (
-              <View key={e.title} style={S({ borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14, backgroundColor: C.tint })}>
-                <T size={17} w={600}>{e.title}</T>
-                {!!e.sub && <T size={14} c={C.muted}>{e.sub}</T>}
-                {!!e.body && <T size={15} style={S({ marginTop: 6 })}>{e.body}</T>}
-              </View>
-            ))}
-          </ScrollView>
-          <Gap h={18} />
-          <Btn label="Kapat" kind="ink" onPress={onClose} />
-        </Sheet>
-      </View>
-    </Modal>
-  );
-}

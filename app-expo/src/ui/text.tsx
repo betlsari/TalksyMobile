@@ -145,9 +145,9 @@ export function BlankSentence({ before, after, width }: { before: string; after:
 }
 
 /** Bir parçası renkli kutuda duran cümle. */
-export function MarkedSentence({ parts, fg, bg }: { parts: [string, string, string]; fg: string; bg: string }) {
+export function MarkedSentence({ parts, fg, bg, size = 20 }: { parts: [string, string, string]; fg: string; bg: string; size?: number }) {
   const [before, mark, after] = parts;
-  const font = { size: 20, w: 500 as const, h: 1.4 };
+  const font = { size, w: 500 as const, h: 1.4 };
   const split = (t: string) => t.split(' ').filter(Boolean);
   const head = split(before);
   const tail = split(after);
@@ -157,14 +157,14 @@ export function MarkedSentence({ parts, fg, bg }: { parts: [string, string, stri
     <View
       accessible
       accessibilityLabel={before + mark + after}
-      style={S({ flexDirection: 'row', flexWrap: 'wrap', columnGap: textWidth(' ', 20, 500) })}
+      style={S({ flexDirection: 'row', flexWrap: 'wrap', columnGap: textWidth(' ', size, 500) })}
     >
       {head.map((t, i) => <T key={`h${i}`} {...font}>{t}</T>)}
       {!!mark && (
         <View style={{ flexDirection: 'row', flexShrink: 1 }}>
           <View style={S({ paddingHorizontal: 4, flexShrink: 1 })}>
             <View style={[S({ position: 'absolute', left: -2, right: -2, top: 0.5, bottom: 0.5, borderRadius: 8 }), { backgroundColor: bg }]} />
-            <T size={20} w={700} h={1.4} c={fg}>{mark}</T>
+            <T size={size} w={700} h={1.4} c={fg}>{mark}</T>
           </View>
           {!!glued && <T {...font}>{glued}</T>}
         </View>
