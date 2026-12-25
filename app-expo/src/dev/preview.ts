@@ -1,0 +1,38 @@
+import { demoHistory } from '../data/engine';
+import type { Saved } from '../data/store';
+import type { Routes } from '../nav';
+
+/**
+ * Yalnızca geliştirirken, tarayıcıda: http://localhost:8081/?ekran=Sonuc
+ * Ekranı onaylanan tasarımdaki hâliyle açar; tasarım görselleriyle karşılaştırmak için.
+ */
+const topic = 'Describe your last birthday';
+const now = new Date(2026, 11, 12, 18);
+const sessions = demoHistory(now);
+const session = sessions[0];
+
+type Shot = { [R in keyof Routes]: { name: R; params: Routes[R] } }[keyof Routes];
+const shots: Record<string, Shot> = {
+  Main: { name: 'Level', params: undefined },
+  SeviyeTesti: { name: 'LevelTest', params: { start: 3, picked: 2 } },
+  SeviyeSonucu: { name: 'LevelResult', params: { level: 'B1' } },
+  Cark: { name: 'Home', params: undefined },
+  KonuCikti: { name: 'Home', params: { win: 3 } },
+  Sure: { name: 'Duration', params: { topic } },
+  Hazirlik: { name: 'Prepare', params: { topic, minutes: 1, frozen: 14 } },
+  Kayit: { name: 'Record', params: { topic, minutes: 1, frozen: 38 } },
+  Degerlendirme: { name: 'Evaluating', params: { topic, seconds: 60 } },
+  Hata1: { name: 'Mistakes', params: { session } },
+  HataGecis: { name: 'Mistakes', params: { session, start: 202 / 354 } },
+  Hata4: { name: 'Mistakes', params: { session, start: 3 } },
+  Sonuc: { name: 'Result', params: { session } },
+  Gecmis: { name: 'Home', params: { tab: 1 } },
+  Ilerleme: { name: 'Home', params: { tab: 2 } },
+};
+
+export function findPreview(search: string) {
+  const shot = shots[new URLSearchParams(search).get('ekran') ?? ''];
+  if (!shot) return null;
+  const saved: Saved = { level: 'B1', sessions };
+  return { shot, saved, now: () => now };
+}

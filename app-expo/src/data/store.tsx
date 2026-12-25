@@ -1,0 +1,66 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+
+import { demoHistory, type SpeechEngine } from './engine';
+import { levels, type Level, type Session } from './models';
+
+/** Seviye ve geçmiş; telefonda saklanır, hesap gerekmez. */
+export type Saved = { level: Level | null; sessions: Session[] };
+
+export async function loadSaved(): Promise<Saved> {
+  let level: Level | null = null;
+  let sessions: Session[] | null = null;
+  try {
+    const code = await AsyncStorage.getItem('level');
+    level = levels.find((l) => l === code) ?? null;
+    sessions = JSON.parse((await AsyncStorage.getItem('sessions')) ?? 'null');
+  } catch (e) {
+    console.warn('Kayıtlar okunamadı', e);
+  }
+  // Örnek motor kullanılırken geçmiş boş görünmesin. Gerçek model bağlanınca [] olacak.
+  return { level, sessions: sessions ?? demoHistory(new Date()) };
+}
+
+const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch((e) => console.warn('Kaydedilemedi', e));
+
+type Store = Saved & {
+  engine: SpeechEngine;
+  now: () => Date;
+  setLevel: (l: Level) => void;
+  /** En yeni konuşma başa eklenir. */
+  add: (s: Session) => void;
+};
+const Ctx = createContext<Store | null>(null);
+
+type Props = { engine: SpeechEngine; initial: Saved; now?: () => Date; children: ReactNode };
+const realNow = () => new Date();
+
+export function StoreProvider({ engine, initial, now = realNow, children }: Props) {
+  const [level, setLevel] = useState(initial.level);
+  const [sessions, setSessions] = useState(initial.sessions);
+  const store = useMemo<Store>(
+    () => ({
+      engine,
+      now,
+      level,
+      sessions,
+      setLevel(l) {
+        setLevel(l);
+        save('level', l);
+      },
+      add(s) {
+        const next = [s, ...sessions];
+        setSessions(next);
+        save('sessions', JSON.stringify(next));
+      },
+    }),
+    [engine, now, level, sessions],
+  );
+  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+}
+
+export function useStore() {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('StoreProvider eksik');
+  return s;
+}

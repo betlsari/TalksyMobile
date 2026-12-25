@@ -1,0 +1,26 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+
+import type { Level, Session } from './data/models';
+
+/** frozen: yalnızca önizlemede; sayacı verilen saniyede durdurur. */
+export type Routes = {
+  Level: undefined;
+  LevelTest: { start?: number; picked?: number } | undefined;
+  LevelResult: { level: Level };
+  Home: { tab?: number; win?: number } | undefined;
+  Duration: { topic: string };
+  Prepare: { topic: string; minutes: number; frozen?: number };
+  Record: { topic: string; minutes: number; frozen?: number };
+  Evaluating: { topic: string; seconds: number };
+  Mistakes: { session: Session; start?: number };
+  Result: { session: Session };
+};
+export type Props<R extends keyof Routes> = NativeStackScreenProps<Routes, R>;
+export const useNav = () => useNavigation<NativeStackNavigationProp<Routes>>();
+
+/** Geriye dönülecek ekran bırakmadan ana sayfaya gider. */
+export const goHome = (nav: { reset: (state: { index: number; routes: { name: 'Home' }[] }) => void }) => nav.reset({ index: 0, routes: [{ name: 'Home' }] });
+
+/** Önce hatalar tek tek, sonra sonuç. Hata yoksa doğrudan sonuç açılır. */
+export const feedbackRoute = (session: Session) => (session.feedback.errors.length ? 'Mistakes' : 'Result');
