@@ -35,7 +35,7 @@ A2, B1, B2 ve C1 için toplam 150 konu var. Seviyeni bilmiyorsan 10 soruluk kıs
 
 GİZLİLİK
 • Hesap açman gerekmez.
-• Geçmişin telefonunda saklanır, Ayarlar’dan silebilirsin.
+• Geçmişin telefonunda saklanır, Ayarlar’dan silebilirsin. Telefonunu yedekliyorsan yedeğine de girer; ses kaydın girmez.
 • Ses kaydın, geri bildirim hazırlanabilmesi için bir yapay zekâ servisine gönderilir. Bunun için önce onayın istenir, onayını sonradan geri alabilirsin.
 
 BİLMEN GEREKENLER

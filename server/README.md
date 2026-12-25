@@ -59,4 +59,4 @@ Cihaz kimliği taklit edilebilir; asıl korumayı `PER_IP` ve `TOTAL` sağlar. Y
 
 ## Gizlilik
 
-Ses ve konuşma metni saklanmaz, kayıtlara yazılmaz. Kullanıcı bir düzeltmeyi yanlış diye bildirirse yalnızca o cümle, düzeltmesi, konu ve seviye, kimlik olmadan 180 gün saklanır. Sayaçlarda cihaz kimliği ve IP adresi tutulur, ertesi günün ilk isteğinde silinir. Gizlilik politikasında bu ve sesin gönderildiği yapay zekâ servisi yazmalı.
+Ses ve konuşma metni saklanmaz, kayıtlara yazılmaz. Kullanıcı bir düzeltmeyi yanlış diye bildirirse yalnızca o cümle, düzeltmesi, konu ve seviye, kimlik olmadan 180 gün saklanır. Sayaçlarda cihaz kimliği ve IP adresi tutulur, ertesi günün ilk isteğinde silinir. Gizlilik politikasında bu, sesin gönderildiği yapay zekâ servisi ve yazılı geçmişin kullanıcının kendi telefon yedeğine (iCloud, Google) girebileceği yazmalı.

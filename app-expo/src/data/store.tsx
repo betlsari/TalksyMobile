@@ -5,7 +5,7 @@ import { consentKey } from '../config';
 import { demoHistory, type SpeechEngine } from './engine';
 import { levels, type Level, type Session } from './models';
 
-/** Seviye ve geçmiş; telefonda saklanır, hesap gerekmez. */
+/** Seviye ve geçmiş; telefonda saklanır, hesap gerekmez. Telefonun kendi yedeğine de girer (app.json). */
 export type Saved = {
   level: Level | null;
   sessions: Session[];

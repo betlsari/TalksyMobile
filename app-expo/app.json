@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.talksy.talksy",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDevelopmentRegion": "tr"
+        "CFBundleDevelopmentRegion": "tr",
+        "RCTAsyncStorageExcludeFromBackup": false
       }
     },
     "android": {
@@ -21,6 +22,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "allowBackup": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.talksy.talksy",
       "blockedPermissions": [

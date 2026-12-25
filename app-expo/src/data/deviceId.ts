@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 
 let id: Promise<string> | null = null;
 
-/** Günlük hakkı saymak için rastgele kimlik. Kişiye ya da telefona bağlı değildir; uygulama silinince o da silinir. */
+/** Günlük hakkı saymak için rastgele kimlik. Kişiye ya da telefona bağlı değildir; uygulama silinince o da silinir, telefon yedeğinden dönülürse geri gelir. */
 export const deviceId = () => (id ??= load());
 
 async function load() {
