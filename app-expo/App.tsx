@@ -25,6 +25,7 @@ import { HomeScreen } from './src/screens/home';
 import { LevelResultScreen, LevelScreen, LevelTestScreen } from './src/screens/level';
 import { LicensesScreen } from './src/screens/licenses';
 import { DurationScreen, EvaluatingScreen, PrepareScreen, RecordScreen } from './src/screens/practice';
+import { QuizScreen } from './src/screens/quiz';
 import { SessionScreen } from './src/screens/session';
 import { SettingsScreen } from './src/screens/settings';
 import { TipsScreen } from './src/screens/tips';
@@ -80,6 +81,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
             <Stack.Screen name="Session" component={SessionScreen} />
             <Stack.Screen name="Calendar" component={CalendarScreen} />
             <Stack.Screen name="ErrorType" component={ErrorTypeScreen} />
+            <Stack.Screen name="Quiz" component={QuizScreen} />
             <Stack.Screen name="Tips" component={TipsScreen} />
           </Stack.Navigator>
         </NavigationContainer>

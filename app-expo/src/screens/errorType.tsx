@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { errorLabel, highlight, type Mistake } from '../data/models';
+import { quizable } from '../data/quiz';
 import { rules } from '../data/rules';
 import { dayLabel } from '../data/stats';
 import { useStore } from '../data/store';
 import { trend, type Trend } from '../data/trend';
 import type { Props } from '../nav';
-import { Dot, Gap, Icon, LinkBtn, NavBtn, Screen } from '../ui/common';
+import { Btn, Dot, Gap, Icon, LinkBtn, NavBtn, Screen } from '../ui/common';
 import { m, S } from '../ui/scale';
 import { MarkedSentence, T, Title } from '../ui/text';
 import { C } from '../ui/theme';
@@ -49,6 +50,11 @@ export function ErrorTypeScreen({ navigation, route }: Props<'ErrorType'>) {
         )}
 
         <Head>Senin cümlelerin</Head>
+        {quizable(mine.map(({ e }) => e)).length > 0 && (
+          <View style={S({ marginBottom: 18 })}>
+            <Btn label="Bu hatalardan quiz çöz" onPress={() => navigation.navigate('Quiz', { mistakes: mine.map(({ e }) => e) })} />
+          </View>
+        )}
         <View style={S({ gap: 12 })}>
           {mine.slice(0, count).map(({ s, e }, i) => (
             <Pressable

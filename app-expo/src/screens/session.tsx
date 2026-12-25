@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 
 import { markText } from '../data/marks';
 import { errorLabel, highlight, minutesOf } from '../data/models';
+import { quizable } from '../data/quiz';
 import { dayLabel } from '../data/stats';
 import { useStore } from '../data/store';
 import type { Props } from '../nav';
@@ -62,6 +63,12 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
             </View>
           ))}
         </View>
+        {quizable(errors).length > 0 && (
+          <>
+            <Gap h={18} />
+            <Btn label="Bu hatalardan quiz çöz" kind="ink" onPress={() => navigation.navigate('Quiz', { mistakes: errors })} />
+          </>
+        )}
       </ScrollView>
       {listNames.some((name) => listCount(name, session.feedback)) && (
         <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
