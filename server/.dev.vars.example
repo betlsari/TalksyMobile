@@ -1,0 +1,3 @@
+# Bu dosyayı .dev.vars olarak kopyala ve anahtarı yaz. .dev.vars Git'e girmez.
+ENGINE=openai
+OPENAI_API_KEY=

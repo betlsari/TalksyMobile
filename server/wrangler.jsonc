@@ -3,6 +3,8 @@
   "name": "talksy-server",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Yönerge (eval/prompts) koda metin olarak girer.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   // Ücretsiz plandaki limit sayaçları burada tutulur.
   "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "Usage" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Usage"] }],
@@ -11,6 +13,8 @@
   "vars": {
     // Kullanılan model: src/engines.ts içindeki adlardan biri.
     "ENGINE": "sample",
+    // Geri bildirimi yazan OpenAI modeli; yalnızca ENGINE "openai" iken kullanılır.
+    "OPENAI_MODEL": "gpt-6-luna",
     // Yayında boş kalır; tarayıcıdan denemek için "npm run dev" doldurur.
     "ALLOW_ORIGIN": "",
     // Günlük sınırlar. Ses ve metin istekleri ayrı sayılır; bir konuşma her birinden bir tane harcar.

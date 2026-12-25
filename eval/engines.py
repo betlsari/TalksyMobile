@@ -9,6 +9,9 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
+import uuid
 from pathlib import Path
 from string import Template
 
@@ -116,6 +119,33 @@ class GeminiEngine(FeedbackEngine):
         raise AssertionError("ulaşılamaz")
 
 
+class ServerEngine(FeedbackEngine):
+    """Çalışan sunucu (server/, `npm run dev`): uygulamanın alacağı cevabın aynısını dener.
+
+    Modeli sunucu seçer (OPENAI_MODEL); buradaki `model` yalnızca raporun adıdır.
+    """
+
+    parallel = 5
+
+    def __init__(self, model: str = "openai", url: str = "http://localhost:8787", **_: object) -> None:
+        self._url = url
+        self.name = f"server {model}"
+
+    def _generate(self, request: FeedbackRequest) -> dict:
+        body = {"text": request.text, "level": request.level, "topic": request.topic, "duration_sec": request.duration_sec}
+        return post_to_server(self._url, "evaluate", json.dumps(body).encode(), "application/json")
+
+
+def post_to_server(url: str, path: str, data: bytes, content_type: str) -> dict:
+    """Her istek yeni bir cihaz kimliğiyle gider; cihaz başına günlük sınır denemeyi durdurmaz."""
+    headers = {"content-type": content_type, "x-device-id": str(uuid.uuid4())}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{url}/v1/{path}", data, headers), timeout=90) as res:
+            return json.load(res)
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"sunucu {exc.code}: {exc.read().decode(errors='replace')[:200]}") from None
+
+
 class DummyEngine(FeedbackEngine):
     """API anahtarı olmadan akışı denemek için: hiç hata bulmayan sahte motor."""
 
@@ -130,5 +160,6 @@ class DummyEngine(FeedbackEngine):
 
 ENGINES: dict[str, type[FeedbackEngine]] = {
     "gemini": GeminiEngine,
+    "server": ServerEngine,
     "dummy": DummyEngine,
 }

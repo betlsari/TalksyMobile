@@ -16,6 +16,7 @@ import argparse
 import json
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -33,8 +34,7 @@ def load_testset(path: Path) -> list[dict]:
 
 
 def run(engine, cases: list[dict]) -> list[dict]:
-    rows = []
-    for case in cases:
+    def one(case: dict) -> dict:
         request = FeedbackRequest(case["text"], case["level"], case["topic"], case.get("duration_sec"))
         started = time.perf_counter()
         try:
@@ -44,10 +44,12 @@ def run(engine, cases: list[dict]) -> list[dict]:
             feedback, error = None, f"{type(exc).__name__}: {exc}"
         elapsed = time.perf_counter() - started
         score = asdict(score_case(case, feedback)) if feedback else None
-        rows.append({"case": case, "feedback": feedback, "error": error, "seconds": round(elapsed, 2), "score": score})
         status = "HATA" if error else f'{len(score["found"])}/{score["expected"]} bulundu'
         print(f'  {case["id"]:<10} {status}  ({elapsed:.1f} sn)')
-    return rows
+        return {"case": case, "feedback": feedback, "error": error, "seconds": round(elapsed, 2), "score": score}
+
+    with ThreadPoolExecutor(getattr(engine, "parallel", 1)) as pool:
+        return list(pool.map(one, cases))
 
 
 def summarize(engine_name: str, testset: Path, rows: list[dict]) -> str:
