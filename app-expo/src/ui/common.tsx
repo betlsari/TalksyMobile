@@ -127,6 +127,7 @@ const icons = {
   wheel: `${ring}M12 3V21M4.2 7.5 19.8 16.5M19.8 7.5 4.2 16.5`,
   clock: `${ring}M12 7V12L15.5 14`,
   settings: 'M4 7H14M18 7H20M4 17H6M10 17H20M18 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M10 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+  calendar: 'M7 5H17a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 10H20M8.5 3V6.5M15.5 3V6.5',
   bars: 'M5 20V14M12 20V9M19 20V4',
 };
 export type IconName = keyof typeof icons;

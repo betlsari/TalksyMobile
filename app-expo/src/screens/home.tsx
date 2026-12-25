@@ -192,7 +192,7 @@ function HistoryTab({ onTab }: TabProps) {
   );
 }
 
-function HistoryRow({ s }: { s: Session }) {
+export function HistoryRow({ s }: { s: Session }) {
   const nav = useNav();
   const { now } = useStore();
   const { score } = s.feedback;
@@ -217,10 +217,11 @@ function HistoryRow({ s }: { s: Session }) {
   );
 }
 
-const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+export const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 /** 10. İlerleme */
 function ProgressTab({ onTab }: TabProps) {
+  const nav = useNav();
   const { sessions, now } = useStore();
   const days = streak(sessions, now());
   const talked = week(sessions, now());
@@ -231,6 +232,16 @@ function ProgressTab({ onTab }: TabProps) {
         <View style={S({ flexDirection: 'row', alignItems: 'center', gap: 10 })}>
           <View style={{ flex: 1 }}>
             <Title size={31} width={m.W - 156}>{days ? `${days} gündür konuşuyorsun` : 'Bugün konuşmaya başla'}</Title>
+            <Gap h={10} />
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={() => nav.navigate('Calendar')}
+              style={S({ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, borderRadius: 13, paddingHorizontal: 13, backgroundColor: C.white })}
+            >
+              <Icon name="calendar" size={18} c={C.blue} />
+              <T size={15} w={600} c={C.blue}>Takvim</T>
+            </Pressable>
           </View>
           <Buddy size={98} mood="party" />
         </View>
@@ -251,7 +262,7 @@ function ProgressTab({ onTab }: TabProps) {
           ))}
         </View>
       </View>
-      <Sheet top={262}>
+      <Sheet top={286}>
         <View style={S({ flexDirection: 'row', gap: 12 })}>
           <Stat value={`${totalMinutes(sessions)} dk`} label="toplam konuşma" bg={C.skyBg} />
           <Stat value={averageScore(sessions).toFixed(1).replace('.', ',')} label="ortalama puan" bg={C.lilacBg} />

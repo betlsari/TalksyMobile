@@ -12,6 +12,8 @@ const wheel = topics.B1.slice(0, SLICES);
 const now = new Date(2026, 11, 12, 18);
 const sessions = demoHistory(now);
 const session = sessions[0];
+/** Takvimde önceki aylar da dolu görünsün. */
+const older = [new Date(2026, 10, 23), new Date(2026, 10, 9), new Date(2026, 7, 4)].flatMap(demoHistory);
 
 type Shot = { [R in keyof Routes]: { name: R; params: Routes[R] } }[keyof Routes];
 const shots: Record<string, Shot> = {
@@ -31,6 +33,7 @@ const shots: Record<string, Shot> = {
   Oneriler: { name: 'Tips', params: { session } },
   Konusma: { name: 'Session', params: { session } },
   Gecmis: { name: 'Home', params: { tab: 1 } },
+  Takvim: { name: 'Calendar', params: undefined },
   Ayarlar: { name: 'Settings', params: undefined },
   Ilerleme: { name: 'Home', params: { tab: 2 } },
 };
@@ -38,6 +41,6 @@ const shots: Record<string, Shot> = {
 export function findPreview(search: string) {
   const shot = shots[new URLSearchParams(search).get('ekran') ?? ''];
   if (!shot) return null;
-  const saved: Saved = { level: 'B1', sessions, consent: true };
+  const saved: Saved = { level: 'B1', sessions: shot.name === 'Calendar' ? [...sessions, ...older] : sessions, consent: true };
   return { shot, saved, now: () => now };
 }

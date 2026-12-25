@@ -18,6 +18,7 @@ import { serverEngine } from './src/data/serverEngine';
 import { loadSaved, StoreProvider, type Saved } from './src/data/store';
 import { findPreview } from './src/dev/preview';
 import type { Routes } from './src/nav';
+import { CalendarScreen } from './src/screens/calendar';
 import { MistakesScreen, ResultScreen } from './src/screens/feedback';
 import { HomeScreen } from './src/screens/home';
 import { LevelResultScreen, LevelScreen, LevelTestScreen } from './src/screens/level';
@@ -76,6 +77,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
             <Stack.Screen name="Mistakes" component={MistakesScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="Result" component={ResultScreen} />
             <Stack.Screen name="Session" component={SessionScreen} />
+            <Stack.Screen name="Calendar" component={CalendarScreen} />
             <Stack.Screen name="Tips" component={TipsScreen} />
           </Stack.Navigator>
         </NavigationContainer>

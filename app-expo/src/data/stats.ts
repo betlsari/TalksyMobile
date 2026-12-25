@@ -33,5 +33,26 @@ export function dayLabel(date: string, now: Date) {
   const d = new Date(date);
   if (key(d) === key(now)) return 'Bugün';
   if (key(d) === key(shift(now, -1))) return 'Dün';
-  return `${d.getDate()} ${months[d.getMonth()]}`;
+  const year = d.getFullYear() === now.getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${d.getDate()} ${monthName(d)}${year}`;
 }
+
+export const monthName = (d: Date) => months[d.getMonth()];
+
+/** Ayın her günündeki konuşmalar. lead: pazartesiden ayın ilk gününe kadar boş kalan kutu sayısı. */
+export function monthDays(sessions: Session[], month: Date) {
+  const [y, mo] = [month.getFullYear(), month.getMonth()];
+  const days: Session[][] = Array.from({ length: new Date(y, mo + 1, 0).getDate() }, () => []);
+  for (const s of sessions) {
+    const d = new Date(s.date);
+    if (d.getFullYear() === y && d.getMonth() === mo) days[d.getDate() - 1].push(s);
+  }
+  return { lead: (new Date(y, mo, 1).getDay() + 6) % 7, days };
+}
+
+/** İlk konuşmanın olduğu aya kaç ay geri gidilebilir? */
+export const monthsBetween = (sessions: Session[], now: Date) =>
+  sessions.reduce((n, s) => {
+    const d = new Date(s.date);
+    return Math.max(n, (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth());
+  }, 0);

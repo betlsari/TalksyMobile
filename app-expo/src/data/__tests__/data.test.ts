@@ -2,7 +2,7 @@ import { demoHistory, samples } from '../engine';
 import { levelFor, questions } from '../levelTest';
 import { countErrors, countFillers, errorLabel, highlight, withoutMistake } from '../models';
 import { topics } from '../topics';
-import { averageScore, dayLabel, streak, totalMinutes, week } from '../stats';
+import { averageScore, dayLabel, monthDays, monthsBetween, streak, totalMinutes, week } from '../stats';
 
 test('Vurgulanacak kısım', () => {
   expect(highlight('On that day I {wake up} early.', '')).toEqual(['On that day I ', 'wake up', ' early.']);
@@ -54,4 +54,16 @@ test('Seri, hafta ve günler', () => {
   expect(dayLabel(s[1].date, now)).toBe('Dün');
   expect(streak(s, new Date(2026, 11, 13, 9))).toBe(5); // bugün henüz bitmedi
   expect(streak(s, new Date(2026, 11, 14, 9))).toBe(0);
+});
+
+test('Takvim ayları', () => {
+  const now = new Date(2026, 1, 2, 20);
+  const s = demoHistory(now); // 2 Şubat'tan 29 Ocak'a
+  const talked = (month: Date) => monthDays(s, month).days.flatMap((d, i) => (d.length ? [i + 1] : []));
+  expect(talked(new Date(2026, 1, 1))).toEqual([1, 2]);
+  expect(talked(new Date(2026, 0, 1))).toEqual([29, 30, 31]);
+  expect([monthDays(s, new Date(2026, 1, 1)).lead, monthDays(s, new Date(2026, 1, 1)).days.length]).toEqual([6, 28]);
+  expect(monthDays([], new Date(2028, 1, 1)).days).toHaveLength(29);
+  expect([monthsBetween(s, now), monthsBetween(s, new Date(2027, 0, 5)), monthsBetween([], now)]).toEqual([1, 12, 0]);
+  expect(dayLabel(s[4].date, new Date(2027, 0, 5))).toBe('29 Ocak 2026');
 });
