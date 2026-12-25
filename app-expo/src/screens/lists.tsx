@@ -9,14 +9,24 @@ import { m, S } from '../ui/scale';
 import { MarkedSentence, T, Title } from '../ui/text';
 import { C } from '../ui/theme';
 
-/** Sonuç ekranından açılan üç liste. */
-export type ListName = 'phrases' | 'words' | 'study';
+/** Sonuç ekranından ve geçmişten açılan üç liste. */
+export const listNames = ['phrases', 'words', 'study'] as const;
+export type ListName = (typeof listNames)[number];
 
-const texts: Record<ListName, { title: string; sub: string }> = {
+export const listTexts: Record<ListName, { title: string; sub: string }> = {
   phrases: { title: 'Daha doğal söyle', sub: 'Hata değil, sadece kulağa daha doğal.' },
   words: { title: 'Yeni kelimeler', sub: 'Bu konuyu yeniden anlatırken dene.' },
   study: { title: 'Şunlara çalış', sub: 'Bunları bu konuşmana göre seçtim.' },
 };
+
+export const listCount = (name: ListName, f: SpeechFeedback) =>
+  ({ phrases: f.better_phrases, words: f.vocabulary, study: f.study_topics })[name].length;
+
+export function ListItems({ name, feedback }: { name: ListName; feedback: SpeechFeedback }) {
+  if (name === 'phrases') return <Phrases items={feedback.better_phrases} />;
+  if (name === 'words') return <Words items={feedback.vocabulary} />;
+  return <Study feedback={feedback} />;
+}
 
 export function ListSheet({ name, feedback, onClose }: { name: ListName; feedback: SpeechFeedback; onClose: () => void }) {
   return (
@@ -25,14 +35,12 @@ export function ListSheet({ name, feedback, onClose }: { name: ListName; feedbac
         <Pressable accessibilityLabel="Kapat" onPress={onClose} style={{ flex: 1 }} />
         <View>
           <Sheet pad={52} bottom={33} style={S({ maxHeight: m.H * 0.82 })}>
-            <Title size={28} center>{texts[name].title}</Title>
+            <Title size={28} center>{listTexts[name].title}</Title>
             <Gap h={4} />
-            <T size={15} c={C.muted} center>{texts[name].sub}</T>
+            <T size={15} c={C.muted} center>{listTexts[name].sub}</T>
             <Gap h={18} />
             <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={S({ gap: 12 })}>
-              {name === 'phrases' && <Phrases items={feedback.better_phrases} />}
-              {name === 'words' && <Words items={feedback.vocabulary} />}
-              {name === 'study' && <Study feedback={feedback} />}
+              <ListItems name={name} feedback={feedback} />
             </ScrollView>
             <Gap h={18} />
             <Btn label="Tamam" kind="ink" onPress={onClose} />

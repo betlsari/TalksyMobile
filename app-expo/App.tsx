@@ -25,6 +25,7 @@ import { LicensesScreen } from './src/screens/licenses';
 import { DurationScreen, EvaluatingScreen, PrepareScreen, RecordScreen } from './src/screens/practice';
 import { SessionScreen } from './src/screens/session';
 import { SettingsScreen } from './src/screens/settings';
+import { TipsScreen } from './src/screens/tips';
 import { measure } from './src/ui/scale';
 import { G } from './src/ui/theme';
 
@@ -75,6 +76,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
             <Stack.Screen name="Mistakes" component={MistakesScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="Result" component={ResultScreen} />
             <Stack.Screen name="Session" component={SessionScreen} />
+            <Stack.Screen name="Tips" component={TipsScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </View>

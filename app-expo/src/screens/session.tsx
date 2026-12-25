@@ -9,6 +9,7 @@ import { Btn, Gap, NavBtn, Ring, Screen } from '../ui/common';
 import { m, S } from '../ui/scale';
 import { family, MarkedSentence, T, Title } from '../ui/text';
 import { C } from '../ui/theme';
+import { listCount, listNames } from './lists';
 
 /** Geçmişten açılan konuşma: öğrencinin söyledikleri, hatalı yerler işaretli, altında hatalar ve doğruları. */
 export function SessionScreen({ navigation, route }: Props<'Session'>) {
@@ -62,9 +63,11 @@ export function SessionScreen({ navigation, route }: Props<'Session'>) {
           ))}
         </View>
       </ScrollView>
-      <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
-        <Btn label="Öneriler ve kelimeler" onPress={() => navigation.navigate('Result', { session })} />
-      </View>
+      {listNames.some((name) => listCount(name, session.feedback)) && (
+        <View style={S({ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 33 + m.bottom })}>
+          <Btn label="Öneriler ve kelimeler" onPress={() => navigation.navigate('Tips', { session })} />
+        </View>
+      )}
     </Screen>
   );
 }
