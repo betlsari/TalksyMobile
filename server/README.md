@@ -1,4 +1,4 @@
-# Talksy sunucusu
+# Tilkie sunucusu
 
 Uygulama ile yapay zekâ modeli arasındaki katman. API anahtarını saklar, günlük sınırları uygular, modelin cevabını ortak şemaya göre denetler. Cloudflare Workers üzerinde çalışır; ücretsiz plana sığacak şekilde yazıldı.
 
@@ -45,10 +45,10 @@ Hatalar `{ "error": "<kod>" }` biçimindedir:
 
 ## Hata bildirimleri
 
-Kullanıcının "bu düzeltme yanlış" bildirimleri D1 veritabanına yazılır. İlk yayından önce `npx wrangler d1 create talksy` çalıştırılıp verilen `database_id` `wrangler.jsonc`'ye yazılır, sonra `npx wrangler d1 migrations apply talksy --remote`. Okumak için:
+Kullanıcının "bu düzeltme yanlış" bildirimleri D1 veritabanına yazılır. İlk yayından önce `npx wrangler d1 create tilkie` çalıştırılıp verilen `database_id` `wrangler.jsonc`'ye yazılır, sonra `npx wrangler d1 migrations apply tilkie --remote`. Okumak için:
 
 ```
-npx wrangler d1 execute talksy --remote --command "SELECT * FROM reports ORDER BY id DESC LIMIT 50"
+npx wrangler d1 execute tilkie --remote --command "SELECT * FROM reports ORDER BY id DESC LIMIT 50"
 ```
 
 ## Sınırlar

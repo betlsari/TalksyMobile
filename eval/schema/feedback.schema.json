@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://talksy.app/schema/feedback.v1.json",
-  "title": "Talksy geri bildirim çıktısı (v1)",
+  "$id": "https://tilkie.app/schema/feedback.v1.json",
+  "title": "Tilkie geri bildirim çıktısı (v1)",
   "description": "Her geri bildirim motorunun (Gemini, Gemma, kendi modelimiz) döndürmesi gereken JSON. Açıklamalar Türkçe, örnekler İngilizce.",
   "type": "object",
   "additionalProperties": false,

@@ -30,7 +30,7 @@ export function LevelScreen({ navigation }: Props<'Level'>) {
   return (
     <Screen gradient={G.day} light>
       <View style={S({ position: 'absolute', left: 24, top: 72 + m.top, width: 220, gap: 8 })}>
-        <Title size={30} c={C.white} width={220}>Merhaba, ben Talksy!</Title>
+        <Title size={30} c={C.white} width={220}>Merhaba, ben Tilkie!</Title>
         <T size={15} c={C.white}>Sana uygun konular için seviyeni öğreneyim.</T>
       </View>
       <View style={S({ position: 'absolute', right: 18, top: 82 + m.top })}>

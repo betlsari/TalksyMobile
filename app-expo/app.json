@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Talksy",
-    "slug": "talksy",
+    "name": "Tilkie",
+    "slug": "tilkie",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.talksy.talksy",
+      "bundleIdentifier": "com.tilkie.tilkie",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "tr",
@@ -24,7 +24,7 @@
       },
       "allowBackup": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.talksy.talksy",
+      "package": "com.tilkie.tilkie",
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -47,7 +47,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Talksy, İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonunu kullanır.",
+          "microphonePermission": "Tilkie, İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonunu kullanır.",
           "enableBackgroundPlayback": false
         }
       ]

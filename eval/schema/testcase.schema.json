@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://talksy.app/schema/testcase.v1.json",
-  "title": "Talksy test seti örneği (v1)",
+  "$id": "https://tilkie.app/schema/testcase.v1.json",
+  "title": "Tilkie test seti örneği (v1)",
   "description": "eval/testset/*.jsonl dosyalarındaki her satır bu formattadır.",
   "type": "object",
   "additionalProperties": false,

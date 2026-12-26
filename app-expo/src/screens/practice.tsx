@@ -92,7 +92,7 @@ export function DurationScreen({ navigation, route }: Props<'Duration'>) {
 }
 
 const askMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Konuşmanı değerlendirebilmem için mikrofon izni ver.', button: 'İzin ver' };
-const openMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Mikrofon izni kapalı. Telefonunun ayarlarından Talksy için mikrofonu aç.', button: 'Ayarları aç' };
+const openMic: Notice = { title: 'Seni duymam gerekiyor', text: 'Mikrofon izni kapalı. Telefonunun ayarlarından Tilkie için mikrofonu aç.', button: 'Ayarları aç' };
 
 function MinuteBox({ n, on, onPress }: { n: number; on: boolean; onPress: () => void }) {
   const box = S({ height: 168, borderRadius: 28, alignItems: 'center', justifyContent: 'center' });

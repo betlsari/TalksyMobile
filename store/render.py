@@ -2,9 +2,9 @@
 
 Maskot app-expo/src/ui/buddy.tsx'ten, ekranlar çalışan uygulamadan alınır; tasarım değişince yeniden çalıştırılır:
 
-    cd app-expo && npx expo export --platform web --dev --output-dir /tmp/talksy-web && cd ..
+    cd app-expo && npx expo export --platform web --dev --output-dir /tmp/tilkie-web && cd ..
     pip install playwright && playwright install chromium
-    python store/render.py /tmp/talksy-web
+    python store/render.py /tmp/tilkie-web
 """
 
 import asyncio
@@ -42,15 +42,20 @@ SHOTS = [
 STORES = [("google", 1080, 1920), ("apple-buyuk", 1320, 2868), ("apple-orta", 1206, 2622)]
 
 
-def buddy_paths() -> str:
-    return re.search(r"const body = '([^']+)'", (APP / "src/ui/buddy.tsx").read_text(encoding="utf-8")).group(1)
+# Maskotun çizim alanı ve ondan alınan kare parçalar: yalnızca baş ve bütün hâli
+BOX, HEAD_BOX, FULL_BOX = "-8 -2 324 334", "11 -11 278 278", "-17 -2 334 334"
 
 
-def mono(body: str) -> str:
-    """Android'in tek renkli simgesi: gözleri ve ağzı oyulmuş siluet."""
-    return f"""<svg viewBox="-4 -4 128 126" width="100%"><defs><mask id="m"><rect x="-10" y="-10" width="140" height="140" fill="#fff"/>
-      <ellipse cx="42" cy="52" rx="8" ry="10"/><ellipse cx="78" cy="52" rx="8" ry="10"/><path d="M45 69h30q-1 18 -15 18q-14 0 -15 -18Z"/></mask></defs>
-      <path d="{body}" fill="#fff" mask="url(#m)"/></svg>"""
+def buddy_path(name: str) -> str:
+    return re.search(rf"const {name} = '([^']+)'", (APP / "src/ui/buddy.tsx").read_text(encoding="utf-8")).group(1)
+
+
+def mono() -> str:
+    """Android'in tek renkli simgesi: gözleri, burnu ve ağzı oyulmuş baş silueti."""
+    return f"""<svg viewBox="{HEAD_BOX}" width="100%"><defs><mask id="m"><rect x="-20" y="-20" width="340" height="340" fill="#fff"/>
+      <ellipse cx="101" cy="157" rx="14" ry="16"/><path d="M185 162q14 -19 28 0" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+      <path d="M137 172Q150 165 163 172Q164 182 150 187Q136 182 137 172ZM130 194Q150 202 170 194Q169 215 150 215Q131 215 130 194Z"/></mask></defs>
+      <g fill="#fff" mask="url(#m)"><path d="{buddy_path("ears")}"/><path d="{buddy_path("head")}"/></g></svg>"""
 
 
 async def main(web: Path) -> None:
@@ -71,9 +76,16 @@ async def main(web: Path) -> None:
                 await phone.wait_for_timeout(700)
 
         await app("Main")
-        svg = await phone.evaluate("[...document.querySelectorAll('svg')].find(s => s.getAttribute('viewBox') === '-4 -4 128 126').outerHTML")
+        svg = await phone.evaluate("[...document.querySelectorAll('svg')].find(s => s.getAttribute('viewBox') === '" + BOX + "').outerHTML")
         svg = re.sub(r'(<svg[^>]*?) width="[^"]*" height="[^"]*"', r'\1 width="100%"', svg, count=1)
         svg = re.sub(r'(<svg[^>]*?) style="[^"]*"', r"\1", svg, count=1)
+        # Simgelerde yalnızca baş kalır; küçük boyutta balon seçilmiyor.
+        face = await phone.evaluate("""svg => {
+            const el = new DOMParser().parseFromString(svg, 'text/html').querySelector('svg');
+            for (const c of [...el.children]) if (!['head', 'head-outline'].includes(c.id)) c.remove();
+            return el.outerHTML;
+        }""", svg)
+        svg, face = svg.replace(BOX, FULL_BOX), face.replace(BOX, HEAD_BOX)
 
         font = f"@font-face{{font-family:Lexend;font-weight:700;src:url({base}/__font.ttf)}}"
         page = await browser.new_page()
@@ -91,22 +103,22 @@ async def main(web: Path) -> None:
             return f'<div style="position:absolute;left:50%;top:{50 + dy}%;width:{size}%;transform:translate(-50%,-50%);line-height:0">{inner}</div>'
 
         glow = '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.34),rgba(255,255,255,0) 58%)"></div>'
-        shaded = f'<div style="filter:drop-shadow(0 2.4vw 0 rgba(12,28,140,.30))">{svg}</div>'
+        shaded = f'<div style="filter:drop-shadow(0 2.4vw 0 rgba(12,28,140,.30))">{face}</div>'
 
         # Uygulama simgeleri
         await draw(ASSETS / "icon.png", 1024, 1024, glow + centered(74, shaded, 0.5), DAY)
         await draw(ASSETS / "android-icon-background.png", 1024, 1024, glow, DAY)
         # Android simgeyi daireye kadar kırpabilir; ortadaki %61'lik daire güvenlidir.
         await draw(ASSETS / "android-icon-foreground.png", 1024, 1024, centered(50, shaded, 0.5))
-        await draw(ASSETS / "android-icon-monochrome.png", 1024, 1024, centered(48, mono(buddy_paths()), 0.5))
+        await draw(ASSETS / "android-icon-monochrome.png", 1024, 1024, centered(48, mono(), 0.5))
         await draw(ASSETS / "splash-icon.png", 1024, 1024, centered(92, svg))
-        await draw(ASSETS / "favicon.png", 96, 96, centered(100, svg))
+        await draw(ASSETS / "favicon.png", 96, 96, centered(100, face))
 
         # Google Play: simge ve tanıtım görseli
         await draw(OUT / "google/simge-512.png", 512, 512, glow + centered(74, shaded, 0.5), DAY)
         await draw(OUT / "google/tanitim-1024x500.png", 1024, 500, f"""
             <div style="position:absolute;left:70px;top:50%;transform:translateY(-50%);color:#fff">
-              <div style="font-size:96px;letter-spacing:-.03em;line-height:1">talksy</div>
+              <div style="font-size:96px;letter-spacing:-.03em;line-height:1">tilkie</div>
               <div style="font-size:36px;line-height:1.3;margin-top:22px;letter-spacing:-.01em">Çarkı çevir, konuş,<br>İngilizceni geliştir</div>
             </div>
             <div style="position:absolute;right:74px;top:50%;width:350px;transform:translateY(-50%);line-height:0;filter:drop-shadow(0 9px 0 rgba(12,28,140,.30))">{svg}</div>""", DAY)
