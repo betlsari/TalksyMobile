@@ -64,7 +64,7 @@ function Frame({ start }: { start: 'Home' | 'Level' }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#D9DDEC' }}>
       <View key={`${k} ${width}`} style={{ flex: 1, width, overflow: 'hidden' }}>
-        <NavigationContainer initialState={preview ? { routes: [preview.shot] } : undefined} documentTitle={{ formatter: () => 'Talksy' }}>
+        <NavigationContainer initialState={preview ? { routes: [preview.shot] } : undefined} documentTitle={{ formatter: () => 'Tilkie' }}>
           <Stack.Navigator initialRouteName={start} screenOptions={{ headerShown: false, animation: 'fade' }}>
             <Stack.Screen name="Level" component={LevelScreen} />
             <Stack.Screen name="LevelTest" component={LevelTestScreen} />

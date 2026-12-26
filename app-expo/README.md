@@ -1,4 +1,4 @@
-# Talksy (Expo)
+# Tilkie (Expo)
 
 Onaylanan 15 ekranın Expo (React Native) sürümü. iPhone ve Android'de **Expo Go** ile açılır.
 
@@ -51,7 +51,7 @@ eas init            # app.json'a proje kimliğini ekler, commit edilmeli
 - Test sürümü sunucu adresi olmadan örnek veriyle çalışır. Gerçek sunucuyla denemek için `eas.json`'daki `test.env` içine `EXPO_PUBLIC_SERVER_URL` (https) eklenir. Test sürümü mağazada yayınlanmaz.
 - Yayın sürümü için `production.env` içine `EXPO_PUBLIC_SERVER_URL` yazılır ve `src/release.json` doldurulur. `npm run check:release` eksikleri söyler.
 - Derleme numarası kendiliğinden artar; kullanıcıya görünen sürüm `app.json`'daki `version` alanıdır.
-- `com.talksy.talksy` kimliği mağazaya ilk yüklemeden sonra değiştirilemez.
+- `com.tilkie.tilkie` kimliği mağazaya ilk yüklemeden sonra değiştirilemez.
 - Android imza anahtarını EAS saklar; `eas credentials` ile bir yedeğini indirin.
 
 ## Henüz gerçek olmayanlar

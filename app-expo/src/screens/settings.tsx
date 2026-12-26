@@ -33,7 +33,7 @@ export function ConsentSheet({ onAccept, onClose }: { onAccept: () => void; onCl
       <Gap h={18} />
       <View style={S({ gap: 14 })}>
         <Fact title="Ne gönderiliyor?" text="Ses kaydın, yazıya çevrilmiş hâli, konun, seviyen ve konuşma süren." />
-        <Fact title="Kime?" text={`Önce Talksy sunucusuna, oradan ${AI_SERVICE ? `${service} servisine` : `${service}ne`}.`} />
+        <Fact title="Kime?" text={`Önce Tilkie sunucusuna, oradan ${AI_SERVICE ? `${service} servisine` : `${service}ne`}.`} />
         <Fact title="Neden?" text="Konuşmanı yazıya çevirmek ve hatalarını bulmak için." />
       </View>
       <Gap h={18} />
@@ -89,7 +89,7 @@ export function SettingsScreen({ navigation }: Props<'Settings'>) {
           <Row title="Açık kaynak lisansları" sub="Kullandığımız yazılımlar" onPress={() => navigation.navigate('Licenses')} />
         </View>
         <Spacer />
-        <T size={14} c={C.muted} center>{`Talksy ${app.expo.version}${TEST_BUILD ? ' (test sürümü)' : ''}`}</T>
+        <T size={14} c={C.muted} center>{`Tilkie ${app.expo.version}${TEST_BUILD ? ' (test sürümü)' : ''}`}</T>
       </Page>
       {notice && <NoticeSheet {...notice} onPress={close} onClose={close} />}
       {asking === 'consent' && (

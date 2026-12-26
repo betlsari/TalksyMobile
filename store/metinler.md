@@ -6,7 +6,7 @@ Metinlerde fiyat, sıralama ya da "en iyi" gibi iddialar yoktur. Uzunluklar `pyt
 ## Google Play
 
 ### Ad (en çok 30)
-Talksy: İngilizce Konuşma
+Tilkie: İngilizce Konuşma
 
 ### Kısa açıklama (en çok 80)
 Çarkı çevir, konun çıksın. İngilizce konuş, hatalarını Türkçe açıklamayla gör.
@@ -50,7 +50,7 @@ BİLMEN GEREKENLER
 ## App Store
 
 ### Ad (en çok 30)
-Talksy: İngilizce Konuşma
+Tilkie: İngilizce Konuşma
 
 ### Alt başlık (en çok 30)
 Çarkı çevir, konuş, geliş

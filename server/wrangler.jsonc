@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "talksy-server",
+  "name": "tilkie-server",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   // Ücretsiz plandaki limit sayaçları burada tutulur.
   "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "Usage" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Usage"] }],
   // "Bu düzeltme yanlış" bildirimleri. database_id ilk yayında yazılır (README).
-  "d1_databases": [{ "binding": "DB", "database_name": "talksy", "database_id": "local", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "tilkie", "database_id": "local", "migrations_dir": "migrations" }],
   "vars": {
     // Kullanılan model: src/engines.ts içindeki adlardan biri.
     "ENGINE": "sample",
