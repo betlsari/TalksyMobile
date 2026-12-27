@@ -120,8 +120,7 @@ function WheelTab({ topics, start, onTab }: TabProps & { topics: Topic[]; start?
         </Pressable>
       </Animated.View>
 
-      <View style={S({ position: 'absolute', left: 24, right: 24, top: 52 + m.top, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })}>
-        <T size={23} w={800} ls={-0.03}>talksy</T>
+      <View style={S({ position: 'absolute', left: 24, right: 24, top: 52 + m.top, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' })}>
         <View style={S({ flexDirection: 'row', gap: 8 })}>
           <Pressable
             accessibilityRole="button"

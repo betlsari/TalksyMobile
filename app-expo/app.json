@@ -47,7 +47,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Talksy, İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonunu kullanır.",
+          "microphonePermission": "İngilizce konuşmanı kaydedip geri bildirim verebilmek için mikrofonun kullanılır.",
           "enableBackgroundPlayback": false
         }
       ]
