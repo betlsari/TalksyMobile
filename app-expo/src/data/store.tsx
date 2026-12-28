@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { consentKey } from '../config';
-import { demoHistory, type SpeechEngine } from './engine';
+import { demoHistory, samples, type SpeechEngine } from './engine';
 import { levels, type Level, type Session } from './models';
 
 /** Seviye ve geçmiş; telefonda saklanır, hesap gerekmez. Telefonun kendi yedeğine de girer (app.json). */
@@ -17,7 +17,13 @@ export type Saved = {
 
 const save = (key: string, value: string) => AsyncStorage.setItem(key, value).catch((e) => console.warn('Kaydedilemedi', e));
 
-/** demo: örnek motorla geçmiş ve ilerleme ekranları boş görünmesin. */
+/** Örnek motorun ürettiği konuşma mı? Kullanıcı bu metinleri kendisi söylemedi. */
+const isSample = (s: Session) => samples.some((x) => x.text === s.text);
+
+/**
+ * demo: örnek motorla geçmiş ve ilerleme ekranları boş görünmesin.
+ * Sunucuya bağlıyken telefonda kalmış örnek konuşmalar gösterilmez, sonraki kayıtta silinir.
+ */
 export async function loadSaved(demo: boolean): Promise<Saved> {
   let level: Level | null = null;
   let sessions: Session[] | null = null;
@@ -32,7 +38,11 @@ export async function loadSaved(demo: boolean): Promise<Saved> {
   } catch (e) {
     console.warn('Kayıtlar okunamadı', e);
   }
-  const talks = sessions ?? (demo ? demoHistory(new Date()) : []);
+  let talks = sessions ?? (demo ? demoHistory(new Date()) : []);
+  if (!demo && talks.some(isSample)) {
+    talks = talks.filter((s) => !isSample(s));
+    started = null; // örnek geçmişin ilk günü olabilir
+  }
   if (!started) {
     // Bu bilgi tutulmadan önce konuşmuş olabilir: en eski konuşma daha önceyse o gün sayılır.
     started = talks.reduce((first, s) => (s.date < first ? s.date : first), new Date().toISOString());

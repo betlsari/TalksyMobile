@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { consentKey } from '../../config';
+import { demoHistory } from '../engine';
 import { loadSaved } from '../store';
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -29,4 +30,16 @@ test('Başlangıç günü bir kez yazılır; eski kullanıcıda ilk konuşmanın
   expect((await loadSaved(false)).started).toBe('2026-02-03T10:00:00.000Z');
   await AsyncStorage.setItem('sessions', '[]');
   expect((await loadSaved(false)).started).toBe('2026-02-03T10:00:00.000Z');
+});
+
+test('Gerçek sunucuda telefonda kalmış örnek konuşmalar gösterilmez, kendi konuşmaları kalır', async () => {
+  await AsyncStorage.clear();
+  const [sample, ...others] = demoHistory(new Date(2026, 1, 10));
+  const mine = { ...sample, text: 'I listen music every night.', date: '2026-02-12T10:00:00.000Z' };
+  await AsyncStorage.setItem('sessions', JSON.stringify([mine, sample, ...others]));
+  await AsyncStorage.setItem('started', others[3].date);
+  expect((await loadSaved(true)).sessions).toHaveLength(6);
+  const saved = await loadSaved(false);
+  expect(saved.sessions).toEqual([mine]);
+  expect(saved.started).toBe(mine.date);
 });
