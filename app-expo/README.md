@@ -24,6 +24,8 @@ Onaylanan 15 ekranın Expo (React Native) sürümü. iPhone ve Android'de **Expo
 
 ## Sunucuya bağlamak
 
+Telefonda gerçek yapay zekâyla denemenin adım adım hâli: [TELEFONDA_DENEME.md](../TELEFONDA_DENEME.md).
+
 Adres verilmezse uygulama internetsiz, örnek veriyle çalışır. Sunucuyla denemek için:
 
 1. `server/` klasöründe `npm install`, sonra `npm run dev`.
