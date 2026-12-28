@@ -2,7 +2,7 @@
 
 Uygulama ile yapay zekâ modeli arasındaki katman. API anahtarını saklar, günlük sınırları uygular, modelin cevabını ortak şemaya göre denetler. Cloudflare Workers üzerinde çalışır; ücretsiz plana sığacak şekilde yazıldı.
 
-Şu an `sample` motoru açık: her sese aynı örnek cevabı verir.
+İki motor var. `sample` (şu an açık olan) her sese aynı örnek cevabı verir. `openai` sesi `gpt-transcribe` ile yazıya çevirir, geri bildirimi `OPENAI_MODEL` ile yazar (`src/openai.ts`); yönerge `eval/prompts/v2.md` dosyasından gelir.
 
 ## Çalıştırma
 
@@ -12,6 +12,17 @@ npm run dev        # http://localhost:8787, hesap gerekmez
 npm test
 npm run typecheck
 ```
+
+## OpenAI ile denemek
+
+`.dev.vars.example` dosyasını `.dev.vars` adıyla kopyala, anahtarı içine yaz, `npm run dev` çalıştır. Sonra ayrı bir terminalde, depo klasöründen:
+
+```
+python -m eval.run_eval --engine server --model gpt-6-luna   # 30 örneklik test seti
+python -m eval.asr.dene                                      # eval/asr/kayitlar içindeki sesler: hatalar metinde kalıyor mu?
+```
+
+`--model` yalnızca raporun adıdır; model `OPENAI_MODEL` ile seçilir (`.dev.vars` içine de yazılabilir). Bütün örnekler tek IP'den gider: günde `PER_IP` istekten fazlası için `.dev.vars` içine `PER_IP=1000` yaz.
 
 ## İstekler
 
@@ -39,7 +50,7 @@ Hatalar `{ "error": "<kod>" }` biçimindedir:
 
 1. `src/engines.ts` içindeki `Engine` arayüzünü yaz (`transcribe`, `evaluate`) ve `ENGINES`'e ekle.
 2. `wrangler.jsonc` içinde `ENGINE` değerini o ada çevir.
-3. Anahtar koda ya da `wrangler.jsonc`'ye yazılmaz. Yerelde `.dev.vars` dosyasına (Git'e girmez), yayında `npx wrangler secret put GEMINI_API_KEY` ile eklenir.
+3. Anahtar koda ya da `wrangler.jsonc`'ye yazılmaz. Yerelde `.dev.vars` dosyasına (Git'e girmez), yayında `npx wrangler secret put OPENAI_API_KEY` ile eklenir.
 
 Ücretsiz planda istek başına 10 ms işlemci süresi vardır. Modelin cevabını beklemek buna sayılmaz, ama sesi base64'e çevirmek sayılır; büyük dosyada ölç, gerekirse sağlayıcının dosya yükleme API'sine akıt.
 

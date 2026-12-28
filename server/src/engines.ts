@@ -1,4 +1,5 @@
 import sampleFeedback from '../../eval/schema/ornek_cikti.json';
+import { openai } from './openai';
 
 export type Level = 'A2' | 'B1' | 'B2' | 'C1';
 export type FeedbackRequest = { text: string; level: Level; topic: string; duration_sec: number | null };
@@ -30,4 +31,5 @@ const sample: Engine = {
 /** Anahtarlar env'den okunur (wrangler secret), koda yazılmaz. */
 export const ENGINES: Record<string, (env: Env) => Engine> = {
   sample: () => sample,
+  openai: (env) => openai({ key: (env as { OPENAI_API_KEY?: string }).OPENAI_API_KEY ?? '', model: env.OPENAI_MODEL }),
 };
